@@ -50,14 +50,13 @@
   ];
 
   /* Photos per profile (first one is used on the list card). 'interest' = shown blurred until an interest is accepted. */
-  var PHOTOS = {
-    MS1001: ['images/profiles/profile-1.jpg'],
-    MS1002: ['images/profiles/profile-2.jpg'],
-    MS1003: ['images/profiles/profile-3.jpg'],
-    MS1004: ['images/profiles/profile-4.jpg']
-  };
+  var PHOTOS = {};
+  ['MS1001', 'MS1002', 'MS1003', 'MS1004', 'MS1005'].forEach(function (id) {
+    var k = id.toLowerCase();
+    PHOTOS[id] = ['images/profiles/' + k + '-1.jpg', 'images/profiles/' + k + '-2.jpg', 'images/profiles/' + k + '-3.jpg'];
+  });
   window.MS_PROFILES.forEach(function (p) {
-    if (PHOTOS[p.id]) { p.photos = PHOTOS[p.id]; p.photo = p.photos[0]; }
+    if (PHOTOS[p.id]) { p.photos = PHOTOS[p.id]; p.photo = p.photos[0]; p.photoVis = 'all'; }
   });
 
   /* Helpers shared by the list and profile pages */
