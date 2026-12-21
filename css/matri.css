@@ -315,7 +315,7 @@ fieldset.field legend{display:block;margin-bottom:6px;padding:0;font-size:.9rem;
 @media (min-width:860px){
   .pf-grid{grid-template-columns:minmax(340px,38%) 1fr;gap:20px}
   .pcard-main{position:sticky;top:calc(var(--hdr-h) + 12px);max-height:calc(100dvh - var(--hdr-h) - 24px);overflow-y:auto;overscroll-behavior:contain;padding:16px}
-  .gal-track{max-height:clamp(230px,37dvh,520px)}
+  .gal-track{max-height:clamp(240px,calc(100dvh - 370px),600px)}
   .pf-sub{font-size:.84rem}
   .kf dd{font-size:.9rem}
   .pf-name{margin-top:10px}
