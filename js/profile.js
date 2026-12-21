@@ -61,12 +61,12 @@
   var comm = p.comm === 'Other' && p.sub ? p.sub : p.comm;
   var lives = p.country !== 'India' ? p.workAt + ', ' + p.country : (p.city ? p.city + ', ' : '') + p.district;
 
-  var facts = [['Age', p.age + ' yrs'], ['Height', M.height(p.h)], ['Community', comm], ['Education', p.eduDetail || p.edu], ['Profession', p.job], ['Lives in', lives]];
+  var facts = [['Age', p.age + ' yrs'], ['Height', M.height(p.h)]];
 
   var summary =
     '<aside class="pcard-main" aria-label="Summary">' + gal +
       '<div class="pf-name"><h1>' + e(name) + '</h1>' + badges + '</div>' +
-      '<p class="pf-sub">' + who + ' &middot; ' + e(p.id) + ' &middot; Profile created by ' + e(p.createdBy.toLowerCase() === 'self' ? 'self' : her + ' ' + p.createdBy.toLowerCase()) + ' &middot; Joined ' + joined(p.joined) + '</p>' +
+      '<p class="pf-sub">' + who + ' &middot; ' + e(p.id) + ' &middot; Profile created by ' + e(p.createdBy.toLowerCase() === 'self' ? 'self' : her + ' ' + p.createdBy.toLowerCase()) + '</p>' +
       '<div class="pf-acts"><button type="button" class="btn" data-interest><svg aria-hidden="true"><use href="#i-heart"/></svg>Send interest</button>' +
       '<button type="button" class="btn btn-line" id="shortlist" aria-pressed="false"><svg aria-hidden="true"><use href="#i-star"/></svg>Shortlist</button></div>' +
       '<p class="pf-status" id="pf-status" role="status" aria-live="polite"></p>' +
