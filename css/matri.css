@@ -100,7 +100,7 @@ fieldset.field legend{display:block;margin-bottom:6px;padding:0;font-size:.9rem;
 .mcard:focus-within .mc-link:focus-visible{outline:0}
 .ph{position:relative;overflow:hidden;aspect-ratio:4/5;border-radius:6px;background:var(--tint)}
 .ph img{width:100%;height:100%;object-fit:cover;object-position:50% 22%}
-.ph svg.av{position:absolute;left:50%;top:44%;width:56%;height:auto;transform:translate(-50%,-50%);opacity:.9}
+.ph svg.av{position:absolute;inset:0;width:100%;height:100%}
 .ph .lock{position:absolute;left:6px;right:6px;bottom:6px;display:flex;align-items:center;justify-content:center;gap:4px;padding:3px 4px;border-radius:4px;background:rgba(255,255,255,.92);color:var(--ink);font-size:.7rem;font-weight:600;line-height:1.2;text-align:center}
 .ph .lock svg{width:11px;height:11px;flex:none}
 .ph.blur img{filter:blur(10px) saturate(.6);transform:scale(1.15)}
@@ -295,7 +295,7 @@ fieldset.field legend{display:block;margin-bottom:6px;padding:0;font-size:.9rem;
 .gal-track::-webkit-scrollbar{display:none}
 .gal-slide{position:relative;flex:0 0 100%;scroll-snap-align:center;overflow:hidden}
 .gal-slide img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;image-rendering:auto}
-.gal-slide svg.av{position:absolute;left:50%;top:45%;width:46%;transform:translate(-50%,-50%)}
+.gal-slide svg.av{position:absolute;inset:0;width:100%;height:100%}
 .gal.blur .gal-slide img{filter:blur(14px) saturate(.6);transform:scale(1.15)}
 .gal .lock{position:absolute;left:12px;right:12px;bottom:12px;display:flex;gap:8px;align-items:center;padding:10px 12px;border-radius:var(--r-card);background:rgba(255,255,255,.94);color:var(--ink);font-size:.88rem;font-weight:500;line-height:1.35;pointer-events:none}
 .gal .lock svg{width:18px;height:18px;flex:none;color:var(--rose-ink)}
