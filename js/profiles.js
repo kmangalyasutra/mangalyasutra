@@ -108,7 +108,7 @@
     var g = p.g === 'F' ? 'i-female' : 'i-male';
     if (p.photo && p.photoVis === 'all') return '<div class="' + cls + '"><img src="' + p.photo + '" alt="" loading="lazy" decoding="async"></div>';
     if (p.photo) return '<div class="' + cls + ' blur"><img src="' + p.photo + '" alt="" loading="lazy" decoding="async"><span class="lock"><svg aria-hidden="true"><use href="#i-lock"/></svg>After interest</span></div>';
-    return '<div class="' + cls + '"><svg class="av" aria-hidden="true" viewBox="0 0 64 64"><use href="#' + g + '"/></svg><span class="lock">No photo yet</span></div>';
+    return '<div class="' + cls + '"><svg class="av" aria-hidden="true" viewBox="0 0 80 100"><use href="#' + g + '"/></svg></div>';
   }
   function card(p) {
     var e = M.esc, who = p.g === 'F' ? 'Bride' : 'Groom';

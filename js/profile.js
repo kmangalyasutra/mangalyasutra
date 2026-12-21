@@ -54,7 +54,7 @@
       '</div>' +
       (n > 1 ? '<div class="gal-dots" id="gal-dots" role="group" aria-label="Choose a photo">' + pics.map(function (_, k) { return '<button type="button" aria-label="Show photo ' + (k + 1) + ' of ' + n + '"' + (k ? '' : ' aria-current="true"') + '></button>'; }).join('') + '</div>' : '');
   } else {
-    gal = '<div class="gal"><div class="gal-track"><div class="gal-slide"><svg class="av" aria-hidden="true" viewBox="0 0 64 64"><use href="#' + (she ? 'i-female' : 'i-male') + '"/></svg><p class="lock"><svg aria-hidden="true"><use href="#i-camera"/></svg>No photo added yet.</p></div></div></div>';
+    gal = '<div class="gal"><div class="gal-track"><div class="gal-slide"><svg class="av" aria-hidden="true" viewBox="0 0 80 100"><use href="#' + (she ? 'i-female' : 'i-male') + '"/></svg></div></div></div>';
   }
 
   var badges = (p.verified ? '<span class="badge ok"><svg aria-hidden="true"><use href="#i-check"/></svg>Mobile verified</span>' : '<span class="badge">Mobile not verified yet</span>');
