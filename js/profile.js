@@ -38,17 +38,30 @@
   }
   function tags(list) { return list && list.length ? '<ul class="tags">' + list.map(function (t) { return '<li>' + e(t) + '</li>'; }).join('') + '</ul>' : ''; }
 
-  /* ---------- photo ---------- */
-  var gal;
-  if (p.photo && p.photoVis === 'all') gal = '<div class="gal-main"><img src="' + p.photo + '" alt="Photo of ' + e(name) + '" width="400" height="500"></div>';
-  else if (p.photo) gal = '<div class="gal-main blur"><img src="' + p.photo + '" alt="" width="400" height="500"><p class="lock"><svg aria-hidden="true"><use href="#i-lock"/></svg>' + (she ? 'She' : 'He') + ' shares photos after accepting your interest.</p></div>';
-  else gal = '<div class="gal-main"><svg class="av" aria-hidden="true" viewBox="0 0 64 64"><use href="#' + (she ? 'i-female' : 'i-male') + '"/></svg><p class="lock"><svg aria-hidden="true"><use href="#i-camera"/></svg>No photo added yet.</p></div>';
+  /* ---------- photos: slider with dots (up to 3 or more photos per profile) ---------- */
+  var pics = p.photos && p.photos.length ? p.photos : (p.photo ? [p.photo] : []);
+  var shared = p.photoVis === 'all', n = pics.length, gal;
+  if (n) {
+    gal = '<div class="gal' + (shared ? '' : ' blur') + '" id="gal" role="group" aria-roledescription="carousel" aria-label="Photos of ' + e(name) + '">' +
+      '<div class="gal-track" id="gal-track" tabindex="0">' +
+      pics.map(function (src, k) {
+        return '<div class="gal-slide" role="group" aria-roledescription="slide" aria-label="Photo ' + (k + 1) + ' of ' + n + '"><img src="' + src + '" alt="' + (shared ? 'Photo ' + (k + 1) + ' of ' + e(name) : '') + '" width="720" height="900"' + (k ? ' loading="lazy"' : '') + ' decoding="async"></div>';
+      }).join('') + '</div>' +
+      (shared ? '' : '<p class="lock"><svg aria-hidden="true"><use href="#i-lock"/></svg>' + (she ? 'She' : 'He') + ' shares photos after accepting your interest.</p>') +
+      (n > 1 ? '<span class="gal-count" id="gal-count" aria-hidden="true">1 / ' + n + '</span>' +
+        '<button type="button" class="gal-arrow prev" id="gal-prev" aria-label="Previous photo"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>' +
+        '<button type="button" class="gal-arrow next" id="gal-next" aria-label="Next photo"><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>' : '') +
+      '</div>' +
+      (n > 1 ? '<div class="gal-dots" id="gal-dots" role="group" aria-label="Choose a photo">' + pics.map(function (_, k) { return '<button type="button" aria-label="Show photo ' + (k + 1) + ' of ' + n + '"' + (k ? '' : ' aria-current="true"') + '></button>'; }).join('') + '</div>' : '');
+  } else {
+    gal = '<div class="gal"><div class="gal-track"><div class="gal-slide"><svg class="av" aria-hidden="true" viewBox="0 0 64 64"><use href="#' + (she ? 'i-female' : 'i-male') + '"/></svg><p class="lock"><svg aria-hidden="true"><use href="#i-camera"/></svg>No photo added yet.</p></div></div></div>';
+  }
 
   var badges = (p.verified ? '<span class="badge ok"><svg aria-hidden="true"><use href="#i-check"/></svg>Mobile verified</span>' : '<span class="badge">Mobile not verified yet</span>');
   var comm = p.comm === 'Other' && p.sub ? p.sub : p.comm;
   var lives = p.country !== 'India' ? p.workAt + ', ' + p.country : (p.city ? p.city + ', ' : '') + p.district;
 
-  var facts = [['Age', p.age + ' yrs'], ['Height', M.height(p.h) + ' (' + p.h + ' cm)'], ['Marital status', p.marital], ['Mother tongue', p.tongue], ['Community', comm], ['Star', p.star], ['Education', p.eduDetail || p.edu], ['Profession', p.job], ['Lives in', lives]];
+  var facts = [['Age', p.age + ' yrs'], ['Height', M.height(p.h)], ['Community', comm], ['Education', p.eduDetail || p.edu], ['Profession', p.job], ['Lives in', lives]];
 
   var summary =
     '<aside class="pcard-main" aria-label="Summary">' + gal +
@@ -58,7 +71,6 @@
       '<button type="button" class="btn btn-line" id="shortlist" aria-pressed="false"><svg aria-hidden="true"><use href="#i-star"/></svg>Shortlist</button></div>' +
       '<p class="pf-status" id="pf-status" role="status" aria-live="polite"></p>' +
       '<dl class="kf">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + e(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
-      '<button type="button" class="linklike pf-report" id="report"><svg aria-hidden="true"><use href="#i-flag"/></svg>Report this profile</button>' +
     '</aside>';
 
   var f = p.family || {}, pr = p.pref || {};
@@ -90,7 +102,26 @@
     sec('i-phone', 'Contact details', '<dl class="rows">' + row('Mobile number', LOCK) + row('Email', LOCK) + '</dl>' +
       '<p style="margin-top:12px">Send an interest first. When ' + p.first + ' accepts, you can message each other and see the contact details ' + sheW + ' chooses to share.</p>', ' sec-contact');
 
-  root.innerHTML = '<div class="pf-grid">' + summary + '<div class="secs">' + sections + '</div></div>';
+  root.innerHTML = '<div class="pf-grid">' + summary + '<div class="secs">' + sections +
+    '<p class="pf-end"><button type="button" class="linklike pf-report" id="report"><svg aria-hidden="true"><use href="#i-flag"/></svg>Report this profile</button></p></div></div>';
+
+  /* ---------- slider behaviour ---------- */
+  var track = $('gal-track');
+  if (track && n > 1) {
+    var dots = [].slice.call($('gal-dots').children), cur = 0, count = $('gal-count'), prevB = $('gal-prev'), nextB = $('gal-next');
+    function mark(k) {
+      cur = k; count.textContent = (k + 1) + ' / ' + n;
+      dots.forEach(function (d, j) { if (j === k) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
+      prevB.disabled = k === 0; nextB.disabled = k === n - 1;
+    }
+    function go(k) { k = Math.max(0, Math.min(n - 1, k)); track.scrollTo({ left: k * track.clientWidth, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); mark(k); }
+    dots.forEach(function (d, k) { d.addEventListener('click', function () { go(k); }); });
+    prevB.addEventListener('click', function () { go(cur - 1); });
+    nextB.addEventListener('click', function () { go(cur + 1); });
+    track.addEventListener('scroll', function () { var k = Math.round(track.scrollLeft / track.clientWidth); if (k !== cur) mark(k); });
+    track.addEventListener('keydown', function (ev) { if (ev.key === 'ArrowRight') { ev.preventDefault(); go(cur + 1); } else if (ev.key === 'ArrowLeft') { ev.preventDefault(); go(cur - 1); } });
+    mark(0);
+  }
 
   /* ---------- phone action bar ---------- */
   var bar = $('actbar');

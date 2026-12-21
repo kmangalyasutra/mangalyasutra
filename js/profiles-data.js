@@ -49,6 +49,17 @@
     P({ id: 'MS1024', g: 'M', first: 'Kiran', last: 'Babu', age: 26, h: 167, tongue: 'Malayalam', religion: 'Hindu', comm: 'Thiyya', sub: '', star: 'Ayilyam', rasi: 'Karkidakam', dosham: 'Yes', district: 'Kozhikode', city: 'Vadakara', country: 'India', edu: '12th / Pre-degree', eduDetail: 'Plus Two', prof: 'Business / Self-employed', job: 'Bakery owner', employer: 'Own business', workAt: 'Vadakara', marital: 'Never married', diet: 'Non-vegetarian', smoke: 'No', drink: 'No', body: 'Average', createdBy: 'Self', joined: '2026-12-17', verified: true, photo: null, family: { type: 'Nuclear', values: 'Moderate', father: 'Bakery owner', mother: 'Homemaker', bro: 'None', sis: '1', native: 'Vadakara' }, hobbies: ['Baking', 'Football'], langs: ['Malayalam'], about: 'I took over my father\'s bakery in Vadakara and opened a second shop last year. Early riser, football fan, family man.', pref: { age: '21 to 26', height: 'Any', marital: 'Never married', comm: 'Thiyya, Ezhava', edu: 'Any', prof: 'Any', place: 'Kozhikode, Kannur', diet: 'Any' } })
   ];
 
+  /* Photos per profile (first one is used on the list card). 'interest' = shown blurred until an interest is accepted. */
+  var PHOTOS = {
+    MS1001: ['images/profiles/profile-1.jpg'],
+    MS1002: ['images/profiles/profile-2.jpg'],
+    MS1003: ['images/profiles/profile-3.jpg'],
+    MS1004: ['images/profiles/profile-4.jpg']
+  };
+  window.MS_PROFILES.forEach(function (p) {
+    if (PHOTOS[p.id]) { p.photos = PHOTOS[p.id]; p.photo = p.photos[0]; }
+  });
+
   /* Helpers shared by the list and profile pages */
   window.MS = {
     shortName: function (p) { return p.first + ' ' + p.last.charAt(0) + '.'; },
