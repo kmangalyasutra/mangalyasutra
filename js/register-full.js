@@ -30,7 +30,7 @@
     { id: 'basic', title: 'Basic details', sub: 'Tell us who this profile is for.', fields: [
       { n: 'createdFor', t: 'pills', l: 'This profile is for', req: true, msg: 'Please choose who this profile is for.', opts: ['Myself', 'My son', 'My daughter', 'My brother', 'My sister', 'A relative', 'A friend'] },
       { n: 'name', t: 'text', l: 'Full name of the bride or groom', req: true, msg: 'Please enter the full name.', ac: 'name', max: 60, hint: 'Other members see only the first name and the first letter of the surname.' },
-      { n: 'gender', t: 'pills', cards: true, l: 'Bride or groom?', req: true, msg: 'Please choose Bride or Groom.', hint: EDIT ? 'This cannot be changed after registration.' : '', opts: [{ v: 'Female', t: 'Bride', pic: 'i-bride' }, { v: 'Male', t: 'Groom', pic: 'i-groom' }] },
+      { n: 'gender', t: 'pills', cards: true, l: 'Bride or groom?', req: true, msg: 'Please choose Bride or Groom.', hint: EDIT ? 'This cannot be changed after registration.' : '', opts: [{ v: 'Female', t: 'Bride', pic: 'i-female' }, { v: 'Male', t: 'Groom', pic: 'i-male' }] },
       { n: 'dob', t: 'dob', l: 'Date of birth', req: true, hint: 'Members see only the age. Indian law: grooms 21 or older, brides 18 or older.' },
       { n: 'marital', t: 'select', l: 'Marital status', req: true, opts: L.marital },
       { n: 'children', t: 'select', l: 'Children', opts: ['No children', '1, living with me', '1, not living with me', '2 or more, living with me', '2 or more, not living with me'], show: function (d) { return d.marital && d.marital !== 'Never married'; } },
@@ -202,6 +202,7 @@
     }
     if (s.id === 'review' && (EDIT || state.demoId)) $('f-terms').checked = true;   // demo / already agreed
     $('back').hidden = state.step === 0;
+    var dn = $('demo-next'); if (dn) dn.hidden = EDIT || s.id === 'review';   // DEMO ONLY
     $('next').textContent = s.id === 'review' ? (EDIT ? 'Save changes' : 'Create my profile') : (state.step === n - 2 ? 'Continue to review' : 'Continue');
     $('prog-label').textContent = s.title;
     $('prog-count').textContent = 'Step ' + (state.step + 1) + ' of ' + n;
@@ -295,10 +296,11 @@
     var a = ageFrom(state.data.dob);
     box.textContent = a != null && a >= 0 && a < 100 ? 'Age: ' + a + ' years' : '';
   }
+  function isEmpty(v) { return v == null || v === '' || v === false || (Array.isArray(v) && !v.length); }
   function check(f, d) {
     if (f.show && !f.show(d, state)) return '';
     if (f.n === 'dob') return dobProblem(d).msg;
-    var v = d[f.n], empty = v == null || v === '' || v === false || (Array.isArray(v) && !v.length);
+    var v = d[f.n], empty = isEmpty(v);
     if (f.req && empty) {
       if (f.msg) return f.msg;
       if (f.t === 'consent') return 'Please tick this box to continue.';
@@ -435,7 +437,8 @@
     try { localStorage.removeItem(DRAFT_KEY); } catch (x) {}
     state = { step: 0, max: 0, data: {}, photos: [null, null, null], demoId: null, dob: null };
     STEPS.forEach(function (s) { s.fields.forEach(function (f) { if (f.def) state.data[f.n] = f.def; }); });
-    $('draft-msg').textContent = 'Answers cleared.';
+    clearTimeout(saveT);
+    $('draft-msg').textContent = ''; $('demo-msg').textContent = 'Answers cleared.';
     renderStep(true);
   });
 
@@ -560,6 +563,33 @@
     renderStep(true); saveDraft();
     $('demo-msg').textContent = 'Done. Every step now has ' + window.MS.shortName(p) + '\'s details and 3 photos. Press Continue to check each step, then Create my profile.';
   }
+  /* DEMO ONLY, remove before launch: "Continue demo" fills this step's empty or invalid answers and moves on without validation.
+     Groom sample MS1004; Bride sample MS1001 once Bride is chosen. Valid answers the visitor typed are kept. */
+  function continueDemo() {
+    collect();
+    var p = state.data.gender === 'Female' ? window.MS.byId('MS1001') : MSM.demoProfile(); if (!p) return;
+    var d = MSM.formFromProfile(p, true), D = state.data, fields = STEPS[state.step].fields, pics = p.photos || [];
+    var last = state.demoId && state.demoId !== p.id ? window.MS.byId(state.demoId) : null;   // Bride / Groom was switched: the other sample's answers and photos may go
+    var lastD = last ? MSM.formFromProfile(last, true) : {};
+    if (last) state.photos = state.photos.map(function (x) { return (last.photos || []).indexOf(x) >= 0 ? null : x; });
+    ensureOpts(d);
+    var good = function (f) { return !isEmpty(D[f.n]) && !check(f, D); };
+    fields.forEach(function (f) {
+      if (f.t === 'photos') { state.photos = [0, 1, 2].map(function (k) { return state.photos[k] || pics[k] || null; }); return; }
+      if (f.show && !f.show(D, state)) return;
+      var old = D[f.n], fromLast = last && f.n !== 'gender' && !isEmpty(old) && JSON.stringify(old) === JSON.stringify(lastD[f.n]);
+      if (good(f) && !fromLast) return;
+      var kept = fields.filter(function (x) { return x !== f && good(x); });
+      D[f.n] = isEmpty(d[f.n]) ? '' : d[f.n];
+      if (f.n === 'dob') state.dob = null;                             // the boxes are filled again from the sample date
+      if (!f.req && (check(f, D) || kept.some(function (x) { return check(x, D); }))) D[f.n] = '';   // the sample clashes with a typed answer: leave this optional one empty
+    });
+    state.demoId = p.id;
+    renderStep(false);                                                 // go() reads the boxes, so show the filled answers first
+    go(state.step + 1);
+  }
+  var demoNext = $('demo-next');
+  if (demoNext) demoNext.addEventListener('click', continueDemo);
   var demoBtn = $('demo-btn');
   if (demoBtn) demoBtn.addEventListener('click', fillDemo);
 
