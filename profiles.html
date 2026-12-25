@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-auth="member">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="css/v2.css">
   <link rel="stylesheet" href="css/matri.css">
+  <link rel="stylesheet" href="css/member.css">
+  <script src="js/member.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -68,17 +70,12 @@
     <div class="pg-head">
       <p class="kicker">Browse profiles</p>
       <h1 class="title">Find your <em>match</em></h1>
-      <p class="lede">Brides and grooms in one place. Use the filters to narrow the list, then open a profile to see the full details.</p>
-      <p class="demo-note"><svg aria-hidden="true"><use href="#i-info"/></svg><span><strong>Preview with sample profiles.</strong> These people are made up for testing. When the site goes live, only registered members will see this list, and mobile numbers are never shown.</span></p>
+      <p class="lede" id="list-lede">Use the filters to narrow the list, then open a profile to see the full details.</p>
+      <p class="demo-note"><svg aria-hidden="true"><use href="#i-info"/></svg><span><strong>Demo with sample profiles.</strong> These people are made up for testing. Only logged-in members see this list, and mobile numbers are never shown.</span></p>
+      <div class="you" id="you" hidden></div>
     </div>
 
     <div class="bar">
-      <fieldset class="seg" id="who">
-        <legend>Show</legend>
-        <label><input type="radio" name="who" value="all" checked><span>All</span></label>
-        <label><input type="radio" name="who" value="F"><span>Brides</span></label>
-        <label><input type="radio" name="who" value="M"><span>Grooms</span></label>
-      </fieldset>
       <div class="bar-row">
         <div class="search">
           <label class="sr-only" for="q">Search by name or profile ID</label>
@@ -189,7 +186,7 @@
       <nav aria-label="Explore"><h4>Explore</h4><ul>
         <li><a href="/">Home</a></li><li><a href="/#how">How it works</a></li><li><a href="/profiles">Browse profiles</a></li><li><a href="/philosophy">Our Philosophy</a></li><li><a href="/#faq">FAQ</a></li></ul></nav>
       <nav aria-label="Account"><h4>Account</h4><ul>
-        <li><a href="/#register">Register Free</a></li><li><a href="/register-full">Complete your profile</a></li></ul></nav>
+        <li><a href="/register-full" data-reg>Register Free</a></li><li><a href="/register-full">Complete your profile</a></li></ul></nav>
       <nav aria-label="Help and legal"><h4>Help and legal</h4><ul>
         <li><a href="/#contact">Contact</a></li><li><a href="/terms" data-link="terms">Terms of Use</a></li><li><a href="/privacy" data-link="privacy">Privacy Policy</a></li></ul></nav>
     </div>

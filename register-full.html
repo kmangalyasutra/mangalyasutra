@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="css/v2.css">
   <link rel="stylesheet" href="css/matri.css">
+  <link rel="stylesheet" href="css/member.css">
+  <script src="js/member.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -58,7 +60,6 @@
       <a href="/#contact">Contact</a>
     </nav>
     <div class="hdr-act">
-      
       <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span></button>
     </div>
   </div>
@@ -66,10 +67,20 @@
 <main id="main" class="pg">
   <div class="wrap">
     <div class="pg-head">
-      <p class="kicker">Register free</p>
-      <h1 class="title">Create your <em>profile</em></h1>
-      <p class="lede">Nine short steps, about 10 minutes. Questions marked (optional) can be skipped and added later.</p>
+      <p class="kicker" id="pg-kicker">Register free</p>
+      <h1 class="title" id="pg-title">Create your <em>profile</em></h1>
+      <p class="lede" id="pg-lede">Nine short steps, about 10 minutes. Questions marked (optional) can be skipped and added later.</p>
+      <p class="demo-note" id="logged-note" hidden><svg aria-hidden="true"><use href="#i-info"/></svg><span>You are logged in as <strong></strong>. Registering again replaces this demo member. To change your details, use <a href="/register-full?edit=1">Edit profile</a>.</span></p>
     </div>
+
+    <section class="demo-fill" id="demo-fill" aria-labelledby="demo-h">
+      <div>
+        <h2 id="demo-h">Testing the site?</h2>
+        <p>Fill every step with the sample groom <strong>Vishnu P. (MS1004)</strong>, including his 3 photos. The mobile number and email are fake and are never saved.</p>
+        <p class="demo-msg" id="demo-msg" role="status" aria-live="polite"></p>
+      </div>
+      <button type="button" class="btn btn-line" id="demo-btn">Fill with demo details</button>
+    </section>
 
     <div class="reg-grid">
       <nav class="rail" aria-label="Registration steps">
@@ -99,10 +110,10 @@
 
         <div class="fcard done" id="done" tabindex="-1" hidden>
           <svg class="ok" aria-hidden="true"><use href="#i-check"/></svg>
-          <h2>Your profile is ready, <span id="done-name"></span>.</h2>
-          <p>Thank you. Every profile is reviewed before other members can see it.</p>
-          <p class="demo-note" style="text-align:left"><svg aria-hidden="true"><use href="#i-info"/></svg><span><strong>Preview:</strong> the site is not connected yet, so nothing was sent or stored on our side.</span></p>
-          <div class="btns"><a class="btn" href="/profiles">Browse profiles</a><a class="btn btn-line" href="/">Back to home</a></div>
+          <h2><span id="done-title">Your profile is ready, </span><span id="done-name"></span>.</h2>
+          <p id="done-text">Thank you. You are now logged in. Every profile is reviewed before other members can see it.</p>
+          <p class="demo-note" style="text-align:left"><svg aria-hidden="true"><use href="#i-info"/></svg><span><strong>Demo:</strong> your profile is saved in this browser only. Nothing was sent, and your mobile number and email were not kept.</span></p>
+          <div class="btns"><a class="btn" href="/member">Go to my dashboard</a><a class="btn btn-line" href="/my-profile">View my profile</a></div>
         </div>
         <noscript><p class="demo-note">Please turn on JavaScript to fill in the registration form.</p></noscript>
       </div>
@@ -119,7 +130,7 @@
       <nav aria-label="Explore"><h4>Explore</h4><ul>
         <li><a href="/">Home</a></li><li><a href="/#how">How it works</a></li><li><a href="/profiles">Browse profiles</a></li><li><a href="/philosophy">Our Philosophy</a></li><li><a href="/#faq">FAQ</a></li></ul></nav>
       <nav aria-label="Account"><h4>Account</h4><ul>
-        <li><a href="/#register">Register Free</a></li><li><a href="/register-full">Complete your profile</a></li></ul></nav>
+        <li><a href="/register-full" data-reg>Register Free</a></li><li><a href="/register-full">Complete your profile</a></li></ul></nav>
       <nav aria-label="Help and legal"><h4>Help and legal</h4><ul>
         <li><a href="/#contact">Contact</a></li><li><a href="/terms" data-link="terms">Terms of Use</a></li><li><a href="/privacy" data-link="privacy">Privacy Policy</a></li></ul></nav>
     </div>

@@ -23,6 +23,13 @@ These three pages run on **sample data** (`js/profiles-data.js`: 24 fictional br
 - To connect later: POST the `state.data` object in `register-full.js` to a profile API; replace `MS_PROFILES` with `GET /api/search`; wire Send interest / Shortlist / Report to the member API. Every new field needs database columns and server-side validation, including the age rule.
 - Local preview without the backend: any static server with clean URLs (e.g. `npx serve`), not `dev-server.js`.
 
+## Member demo (front end only)
+- Every Register Free button opens `/register-full`; "Fill with demo details" fills it with the sample groom MS1004.
+- `/login` has one button, "Continue as demo member" (MS1004). No password or OTP yet.
+- Members get `/member`, `/profiles`, `/profile`, `/activity`, `/my-profile`; guests are sent to `/login`.
+- Members see the opposite gender only (`MSM.canSee` in `js/member.js`). This is a display rule, not privacy protection: the backend must enforce it.
+- Saved in localStorage: `ms-demo-session-v1`, `ms-demo-shortlist-v1`, `ms-demo-interests-v1`. Mobile and email are not kept.
+
 ## Folder layout
 ```
 *.html            pages (kept at root so URLs and redirects stay unchanged)

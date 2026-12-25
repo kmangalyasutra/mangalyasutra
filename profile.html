@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-auth="member">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +15,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="css/v2.css">
   <link rel="stylesheet" href="css/matri.css">
+  <link rel="stylesheet" href="css/member.css">
+  <script src="js/member.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -70,7 +72,7 @@
       <nav class="pnav" id="pnav" aria-label="Other profiles"></nav>
     </div>
     <div id="pf"><p>Loading profile...</p></div>
-    <p class="demo-note"><svg aria-hidden="true"><use href="#i-info"/></svg><span><strong>Sample profile.</strong> This person is made up for testing. Buttons on this page do not send anything yet.</span></p>
+    <p class="demo-note"><svg aria-hidden="true"><use href="#i-info"/></svg><span><strong>Sample profile.</strong> This person is made up for testing. Shortlist and interests are saved on this device only (demo); nothing is sent.</span></p>
   </div>
 </main>
 <div class="actbar" id="actbar" hidden></div>
@@ -84,7 +86,7 @@
       <nav aria-label="Explore"><h4>Explore</h4><ul>
         <li><a href="/">Home</a></li><li><a href="/#how">How it works</a></li><li><a href="/profiles">Browse profiles</a></li><li><a href="/philosophy">Our Philosophy</a></li><li><a href="/#faq">FAQ</a></li></ul></nav>
       <nav aria-label="Account"><h4>Account</h4><ul>
-        <li><a href="/#register">Register Free</a></li><li><a href="/register-full">Complete your profile</a></li></ul></nav>
+        <li><a href="/register-full" data-reg>Register Free</a></li><li><a href="/register-full">Complete your profile</a></li></ul></nav>
       <nav aria-label="Help and legal"><h4>Help and legal</h4><ul>
         <li><a href="/#contact">Contact</a></li><li><a href="/terms" data-link="terms">Terms of Use</a></li><li><a href="/privacy" data-link="privacy">Privacy Policy</a></li></ul></nav>
     </div>

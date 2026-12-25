@@ -17,6 +17,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap">
   <link rel="stylesheet" href="css/v2.css">
+  <link rel="stylesheet" href="css/member.css">
+  <script src="js/member.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -50,7 +52,7 @@
       <a href="#contact">Contact</a>
     </nav>
     <div class="hdr-act">
-      <a class="btn btn-sm" id="header-register" href="#register" data-open-register>Register Free</a>
+      <a class="btn btn-sm" id="header-register" href="/register-full" data-reg>Register Free</a>
       <button type="button" class="nav-toggle" id="nav-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span></button>
     </div>
   </div>
@@ -69,7 +71,7 @@
       <h1 id="hero-h">Two Hearts, <em>One Tradition</em></h1>
       <p class="hero-sub">Find a life partner who shares your values, traditions, and way of life.</p>
       <div class="hero-cta">
-        <a class="btn btn-hero" href="#register" data-open-register>Register Free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-hero" href="/register-full" data-reg>Register Free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-ghost" href="#how">How It Works</a>
       </div>
       <ul class="hero-note">
@@ -103,10 +105,10 @@
         <h2 id="profiles-h" class="title">Featured <em>Profiles</em></h2>
       </div>
       <div class="pscroll" tabindex="0" role="region" aria-label="Highlighted profiles"><ul class="pgrid">
-        <li class="pcard"><img src="images/profiles/profile-1.jpg" width="149" height="199" alt="Portrait of Anjali Nair" loading="lazy" decoding="async"><h3>Anjali Nair</h3><p class="pmeta">26 yrs · Kochi</p><p>Software engineer<br>Malayalam · Nair</p><a class="btn btn-sm" href="#register" data-open-register>View profile</a></li>
-        <li class="pcard"><img src="images/profiles/profile-2.jpg" width="149" height="199" alt="Portrait of Arjun Menon" loading="lazy" decoding="async"><h3>Arjun Menon</h3><p class="pmeta">29 yrs · Thrissur</p><p>Civil engineer<br>Malayalam · Menon</p><a class="btn btn-sm" href="#register" data-open-register>View profile</a></li>
-        <li class="pcard"><img src="images/profiles/profile-3.jpg" width="149" height="199" alt="Portrait of Meera Krishnan" loading="lazy" decoding="async"><h3>Meera Krishnan</h3><p class="pmeta">25 yrs · Kozhikode</p><p>School teacher<br>Malayalam · Ezhava</p><a class="btn btn-sm" href="#register" data-open-register>View profile</a></li>
-        <li class="pcard"><img src="images/profiles/profile-4.jpg" width="149" height="199" alt="Portrait of Vishnu Pillai" loading="lazy" decoding="async"><h3>Vishnu Pillai</h3><p class="pmeta">31 yrs · Thiruvananthapuram</p><p>Chartered accountant<br>Malayalam · Nair</p><a class="btn btn-sm" href="#register" data-open-register>View profile</a></li>
+        <li class="pcard"><img src="images/profiles/profile-1.jpg" width="149" height="199" alt="Portrait of Anjali Nair" loading="lazy" decoding="async"><h3>Anjali Nair</h3><p class="pmeta">26 yrs · Kochi</p><p>Software engineer<br>Malayalam · Nair</p><a class="btn btn-sm" href="/register-full" data-reg>View profile</a></li>
+        <li class="pcard"><img src="images/profiles/profile-2.jpg" width="149" height="199" alt="Portrait of Arjun Menon" loading="lazy" decoding="async"><h3>Arjun Menon</h3><p class="pmeta">29 yrs · Thrissur</p><p>Civil engineer<br>Malayalam · Menon</p><a class="btn btn-sm" href="/register-full" data-reg>View profile</a></li>
+        <li class="pcard"><img src="images/profiles/profile-3.jpg" width="149" height="199" alt="Portrait of Meera Krishnan" loading="lazy" decoding="async"><h3>Meera Krishnan</h3><p class="pmeta">25 yrs · Kozhikode</p><p>School teacher<br>Malayalam · Ezhava</p><a class="btn btn-sm" href="/register-full" data-reg>View profile</a></li>
+        <li class="pcard"><img src="images/profiles/profile-4.jpg" width="149" height="199" alt="Portrait of Vishnu Pillai" loading="lazy" decoding="async"><h3>Vishnu Pillai</h3><p class="pmeta">31 yrs · Thiruvananthapuram</p><p>Chartered accountant<br>Malayalam · Nair</p><a class="btn btn-sm" href="/register-full" data-reg>View profile</a></li>
       </ul></div>
     </div>
   </section>
@@ -125,7 +127,7 @@
           <li><svg aria-hidden="true"><use href="#i-check"/></svg>Messages open only after you accept an interest.</li>
           <li><svg aria-hidden="true"><use href="#i-check"/></svg>Report any profile. Accounts that break the rules are blocked.</li>
         </ul>
-        <a class="btn" id="family-cta" href="#register" data-open-register>Register Free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn" id="family-cta" href="/register-full" data-reg>Register Free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </div>
       <figure class="family-art" data-parallax="-0.05"><img src="images/sections/family-art.jpg" width="1000" height="667" alt="A smiling couple lighting a brass lamp at a Kerala temple festival" decoding="async"></figure>
     </div>
@@ -144,7 +146,7 @@
         <li class="step"><span class="num">03</span><h3>Complete Your Profile</h3><p>Share your education, profession, photos and a brief introduction to help others discover the real you.</p></li>
         <li class="step"><span class="num">04</span><h3>Find Your Life Partner</h3><p>Explore meaningful connections and discover your ideal life partner through our website and mobile app &ndash; completely free!</p></li>
       </ol>
-      <div class="steps-cta"><a class="btn btn-lg" href="#register" data-open-register>Register Free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+      <div class="steps-cta"><a class="btn btn-lg" href="/register-full" data-reg>Register Free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
     </div>
   </section>
 
@@ -156,8 +158,8 @@
           <h2 id="districts-h" class="title">Find matches in your <em>district</em></h2>
           <p class="lede">Register free, then search across all 14 districts of Kerala.</p>
         </div>
-        <div class="browse-row"><h3>District</h3><div class="chips"><a href="#register" data-open-register>Thiruvananthapuram</a><a href="#register" data-open-register>Kollam</a><a href="#register" data-open-register>Pathanamthitta</a><a href="#register" data-open-register>Alappuzha</a><a href="#register" data-open-register>Kottayam</a><a href="#register" data-open-register>Idukki</a><a href="#register" data-open-register>Ernakulam</a><a href="#register" data-open-register>Thrissur</a><a href="#register" data-open-register>Palakkad</a><a href="#register" data-open-register>Malappuram</a><a href="#register" data-open-register>Kozhikode</a><a href="#register" data-open-register>Wayanad</a><a href="#register" data-open-register>Kannur</a><a href="#register" data-open-register>Kasaragod</a></div></div>
-        <div class="browse-row"><h3>Mother tongue</h3><div class="chips"><a href="#register" data-open-register>Malayalam</a><a href="#register" data-open-register>Tamil</a><a href="#register" data-open-register>Telugu</a><a href="#register" data-open-register>Kannada</a><a href="#register" data-open-register>Hindi</a><a href="#register" data-open-register>Marathi</a><a href="#register" data-open-register>Gujarati</a><a href="#register" data-open-register>Bengali</a><a href="#register" data-open-register>Punjabi</a><a href="#register" data-open-register>Tulu</a><a href="#register" data-open-register>Konkani</a></div></div>
+        <div class="browse-row"><h3>District</h3><div class="chips"><a href="/register-full" data-reg>Thiruvananthapuram</a><a href="/register-full" data-reg>Kollam</a><a href="/register-full" data-reg>Pathanamthitta</a><a href="/register-full" data-reg>Alappuzha</a><a href="/register-full" data-reg>Kottayam</a><a href="/register-full" data-reg>Idukki</a><a href="/register-full" data-reg>Ernakulam</a><a href="/register-full" data-reg>Thrissur</a><a href="/register-full" data-reg>Palakkad</a><a href="/register-full" data-reg>Malappuram</a><a href="/register-full" data-reg>Kozhikode</a><a href="/register-full" data-reg>Wayanad</a><a href="/register-full" data-reg>Kannur</a><a href="/register-full" data-reg>Kasaragod</a></div></div>
+        <div class="browse-row"><h3>Mother tongue</h3><div class="chips"><a href="/register-full" data-reg>Malayalam</a><a href="/register-full" data-reg>Tamil</a><a href="/register-full" data-reg>Telugu</a><a href="/register-full" data-reg>Kannada</a><a href="/register-full" data-reg>Hindi</a><a href="/register-full" data-reg>Marathi</a><a href="/register-full" data-reg>Gujarati</a><a href="/register-full" data-reg>Bengali</a><a href="/register-full" data-reg>Punjabi</a><a href="/register-full" data-reg>Tulu</a><a href="/register-full" data-reg>Konkani</a></div></div>
       </div>
     </div>
   </section>
@@ -269,82 +271,11 @@
   <section class="s-cta" aria-labelledby="cta-h">
     <div class="wrap">
       <h2 id="cta-h">Your family's story can <em>start here.</em></h2>
-      <a class="btn btn-white btn-lg" id="cta-link" href="#register" data-open-register>Register Free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn-white btn-lg" id="cta-link" href="/register-full" data-reg>Register Free <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
   </section>
 </main>
 
-<dialog class="dlg" id="reg-dialog" aria-labelledby="rg-title">
-  <button class="dlg-x" type="button" id="rg-close" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
-  <form id="rg-form" novalidate>
-    <h2 id="rg-title">Register Free</h2>
-    <p class="dlg-sub">100% free. Takes about a minute.</p>
-    <div class="trap" aria-hidden="true"><label for="rg-company">Company</label><input id="rg-company" name="company" type="text" tabindex="-1" autocomplete="off"></div>
-    <div class="pf" data-field="name">
-      <label class="sr-only" for="rg-name">Full name</label>
-      <input id="rg-name" name="name" type="text" placeholder="Full Name" autocomplete="name" maxlength="60" aria-describedby="rg-name-err" required>
-      <p class="err" id="rg-name-err" aria-live="polite"></p>
-    </div>
-    <div class="pf" data-field="mobile">
-      <label class="sr-only" for="rg-mobile">Mobile number</label>
-      <div class="pbox">
-        <span class="pcc" aria-hidden="true"><svg class="flag" viewBox="0 0 24 16"><rect width="24" height="5.4" fill="#FF9933"/><rect y="5.3" width="24" height="5.4" fill="#fff"/><rect y="10.6" width="24" height="5.4" fill="#138808"/><circle cx="12" cy="8" r="1.9" fill="none" stroke="#000080" stroke-width=".8"/></svg>+91</span>
-        <input id="rg-mobile" name="mobile" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="Mobile Number" aria-describedby="rg-mobile-err" required>
-      </div>
-      <p class="err" id="rg-mobile-err" aria-live="polite"></p>
-    </div>
-    <fieldset class="pf" data-field="gender" aria-describedby="rg-gender-err">
-      <legend class="sr-only">Gender</legend>
-      <div class="gtoggle">
-        <label><input type="radio" name="gender" value="Male" id="rg-male" required><span><svg aria-hidden="true"><use href="#i-male"/></svg>Male</span></label>
-        <label><input type="radio" name="gender" value="Female" id="rg-female"><span><svg aria-hidden="true"><use href="#i-female"/></svg>Female</span></label>
-      </div>
-      <p class="err" id="rg-gender-err" aria-live="polite"></p>
-    </fieldset>
-    <div class="pf" data-field="age">
-      <label class="sr-only" for="rg-age">Age</label>
-      <select id="rg-age" name="age" aria-describedby="rg-age-err" required><option value="">Age</option><option>18</option><option>19</option><option>20</option><option>21</option><option>22</option><option>23</option><option>24</option><option>25</option><option>26</option><option>27</option><option>28</option><option>29</option><option>30</option><option>31</option><option>32</option><option>33</option><option>34</option><option>35</option><option>36</option><option>37</option><option>38</option><option>39</option><option>40</option><option>41</option><option>42</option><option>43</option><option>44</option><option>45</option><option>46</option><option>47</option><option>48</option><option>49</option><option>50</option><option>51</option><option>52</option><option>53</option><option>54</option><option>55</option><option>56</option><option>57</option><option>58</option><option>59</option><option>60</option></select>
-      <p class="err" id="rg-age-err" aria-live="polite"></p>
-    </div>
-    <div class="pf" data-field="tongue">
-      <label class="sr-only" for="rg-tongue">Mother tongue</label>
-      <select id="rg-tongue" name="tongue" aria-describedby="rg-tongue-err" required><option value="">Mother Tongue</option><option>Malayalam</option><option>Tamil</option><option>Telugu</option><option>Kannada</option><option>Hindi</option><option>Marathi</option><option>Gujarati</option><option>Bengali</option><option>Punjabi</option><option>Tulu</option><option>Konkani</option><option>Other</option></select>
-      <p class="err" id="rg-tongue-err" aria-live="polite"></p>
-    </div>
-    <div class="pf" data-field="district">
-      <label class="sr-only" for="rg-district">District</label>
-      <select id="rg-district" name="district" aria-describedby="rg-district-err" required><option value="">District</option><option>Thiruvananthapuram</option><option>Kollam</option><option>Pathanamthitta</option><option>Alappuzha</option><option>Kottayam</option><option>Idukki</option><option>Ernakulam</option><option>Thrissur</option><option>Palakkad</option><option>Malappuram</option><option>Kozhikode</option><option>Wayanad</option><option>Kannur</option><option>Kasaragod</option></select>
-      <p class="err" id="rg-district-err" aria-live="polite"></p>
-    </div>
-    <div class="pf" data-field="coupon">
-      <label class="sr-only" for="rg-coupon">Coupon code (optional)</label>
-      <input id="rg-coupon" name="coupon" type="text" placeholder="Coupon Code (optional)" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="30">
-    </div>
-    <p class="err form-err" id="rg-form-err" role="alert"></p>
-    <button type="submit" class="btn-primary" id="rg-submit">Register Free</button>
-    <p class="dlg-note">By registering you agree to our <a href="/terms" data-link="terms">Terms of Use</a> and <a href="/privacy" data-link="privacy">Privacy Policy</a>.</p>
-  </form>
-
-  <form id="rg-otp" novalidate hidden>
-    <h2 id="rg-otp-title">Verify your mobile</h2>
-    <p class="dlg-sub">Enter the 6-digit code sent to <strong id="rg-otp-mobile"></strong>. <button type="button" class="linklike" id="rg-change">Change number</button></p>
-    <div class="pf" data-field="code">
-      <label class="sr-only" for="rg-code">Verification code</label>
-      <input id="rg-code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code" class="code-input" aria-describedby="rg-code-err" required>
-      <p class="err" id="rg-code-err" aria-live="polite"></p>
-    </div>
-    <p class="devnote" id="rg-dev" hidden></p>
-    <p class="err form-err" id="rg-otp-err" role="alert"></p>
-    <button type="submit" class="btn-primary" id="rg-otp-submit">Verify and continue</button>
-    <p class="dlg-note"><button type="button" class="linklike" id="rg-resend">Send the code again</button></p>
-  </form>
-
-  <div class="success" id="rg-ok" role="status" tabindex="-1" hidden>
-    <svg class="ok" aria-hidden="true"><use href="#i-check"/></svg>
-    <h2>Welcome, <span id="rg-ok-name"></span>.</h2>
-    <p>Your number is verified. Taking you to your account.</p>
-  </div>
-</dialog>
 
 <footer class="ftr">
   <div class="wrap">
@@ -356,7 +287,7 @@
       <nav aria-label="Explore"><h4>Explore</h4><ul>
         <li><a href="/">Home</a></li><li><a href="/#how">How it works</a></li><li><a href="/profiles">Browse profiles</a></li><li><a href="/#districts">Districts</a></li><li><a href="/philosophy">Our Philosophy</a></li><li><a href="/#faq">FAQ</a></li></ul></nav>
       <nav aria-label="Account"><h4>Account</h4><ul>
-        <li><a href="/#register" data-open-register>Register Free</a></li><li><a href="/register-full">Complete your profile</a></li></ul></nav>
+        <li><a href="/register-full" data-reg>Register Free</a></li><li><a href="/register-full">Complete your profile</a></li></ul></nav>
       <nav aria-label="Help and legal"><h4>Help and legal</h4><ul>
         <li><a href="/#contact">Contact</a></li><li><a href="/terms" data-link="terms">Terms of Use</a></li><li><a href="/privacy" data-link="privacy">Privacy Policy</a></li></ul></nav>
     </div>
@@ -368,7 +299,6 @@
 <script src="js/site.js"></script>
 <script src="js/parallax.js"></script>
 <script src="js/contact.js"></script>
-<script src="js/register.js"></script>
 <script src="js/hero-carousel.js"></script>
 <script src="js/profiles-scroll.js"></script>
 </body>
