@@ -1,3 +1,5 @@
+/* NOT LOADED since Dec 2026: every Register Free button now goes to /register-full (see js/member.js).
+   Kept for reference until the backend OTP flow is rebuilt. */
 /* mangalyasutra.com V2: the Register Free pop-up (name, mobile, gender, age), then a one-time code.
    A number that is already registered gets a login code instead, so there is no separate login page. */
 (function () {

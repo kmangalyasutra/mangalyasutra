@@ -10,6 +10,9 @@
   var form = $('reg'), body = $('step-body');
   var DRAFT_KEY = 'ms-reg-draft-v1';
   var NO_DRAFT = ['mobile', 'email', 'birthTime', 'birthPlace', 'famContact', 'health', 'company'];
+  var MSM = window.MSM, ME = MSM && MSM.me();
+  var QS = new URLSearchParams(location.search);
+  var EDIT = !!(ME && QS.get('edit') === '1');          // "Edit profile": prefilled from the saved demo member
 
   /* ---------- option lists ---------- */
   var heights = [];
@@ -32,8 +35,8 @@
       { n: 'marital', t: 'select', l: 'Marital status', req: true, opts: L.marital },
       { n: 'children', t: 'select', l: 'Children', opts: ['No children', '1, living with me', '1, not living with me', '2 or more, living with me', '2 or more, not living with me'], show: function (d) { return d.marital && d.marital !== 'Never married'; } },
       { n: 'tongue', t: 'select', l: 'Mother tongue', req: true, opts: L.tongues },
-      { n: 'mobile', t: 'tel', l: 'Mobile number', req: true, vis: 'private', hint: 'We send a one-time code to this number. It is never shown to other members.' },
-      { n: 'email', t: 'email', l: 'Email', vis: 'private', ac: 'email', max: 120 }
+      { n: 'mobile', t: 'tel', l: 'Mobile number', req: true, vis: 'private', hint: 'We send a one-time code to this number. It is never shown to other members.', show: function () { return !EDIT; } },
+      { n: 'email', t: 'email', l: 'Email', vis: 'private', ac: 'email', max: 120, show: function () { return !EDIT; } }
     ] },
     { id: 'religion', title: 'Religion and community', sub: 'Horoscope details are optional. Many families on mangalyasutra.com look for a wavelength match first.', fields: [
       { n: 'religion', t: 'select', l: 'Religion', req: true, opts: L.religions, def: 'Hindu' },
@@ -112,7 +115,7 @@
   var VIS = { 'private': 'Private', 'interest': 'After interest' };
 
   /* ---------- state ---------- */
-  var state = { step: 0, max: 0, data: {}, photos: [null, null, null] };
+  var state = { step: 0, max: 0, data: {}, photos: [null, null, null], demoId: null };
   var byName = {};
   STEPS.forEach(function (s, i) { s.fields.forEach(function (f) { f.step = i; byName[f.n] = f; if (f.def && state.data[f.n] == null) state.data[f.n] = f.def; }); });
 
@@ -181,9 +184,11 @@
       if (buf.length) html += '<div class="grid2">' + buf.join('') + '</div>';
       body.innerHTML = html;
       if (s.id === 'basic') showAge();
+      if (s.id === 'basic' && EDIT) [].forEach.call(body.querySelectorAll('input[name="gender"]'), function (i) { i.disabled = !i.checked; });   // bride or groom is set once
     }
+    if (s.id === 'review' && (EDIT || state.demoId)) $('f-terms').checked = true;   // demo / already agreed
     $('back').hidden = state.step === 0;
-    $('next').textContent = s.id === 'review' ? 'Create my profile' : (state.step === n - 2 ? 'Continue to review' : 'Continue');
+    $('next').textContent = s.id === 'review' ? (EDIT ? 'Save changes' : 'Create my profile') : (state.step === n - 2 ? 'Continue to review' : 'Continue');
     $('prog-label').textContent = s.title;
     $('prog-count').textContent = 'Step ' + (state.step + 1) + ' of ' + n;
     $('prog-fill').style.width = Math.round((state.step + 1) / n * 100) + '%';
@@ -308,9 +313,10 @@
 
   /* ---------- draft on this device ---------- */
   function saveDraft() {
+    if (EDIT) return;
     var d = {};
     Object.keys(state.data).forEach(function (k) { if (NO_DRAFT.indexOf(k) < 0) d[k] = state.data[k]; });
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: 1, step: state.step, max: state.max, data: d, at: Date.now() })); $('draft-msg').textContent = 'Progress saved on this device (except mobile, email and private notes).'; } catch (x) {}
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: 1, step: state.step, max: state.max, data: d, demoId: state.demoId, at: Date.now() })); $('draft-msg').textContent = 'Progress saved on this device (except mobile, email and private notes).'; } catch (x) {}
   }
   function loadDraft() {
     try {
@@ -318,6 +324,8 @@
       if (!j || j.v !== 1) return false;
       Object.keys(j.data).forEach(function (k) { if (byName[k]) state.data[k] = j.data[k]; });
       state.step = Math.min(j.step || 0, STEPS.length - 2); state.max = Math.min(j.max || 0, STEPS.length - 1);
+      state.demoId = j.demoId || null;
+      if (state.demoId) { var dp = window.MS.byId(state.demoId); if (dp && dp.photos) state.photos = [0, 1, 2].map(function (k) { return dp.photos[k] || null; }); }
       return true;
     } catch (x) { return false; }
   }
@@ -345,10 +353,18 @@
     }
     if (form.elements.company.value) return;          // spam trap
     // Backend not connected: nothing is sent. Here the data would be POSTed to the profile API.
+    // DEMO: the answers become the logged-in member on this device (mobile and email are left out).
+    var base = EDIT ? ME : (state.demoId ? window.MS.byId(state.demoId) : null);
+    var prof = MSM.profileFromForm(state.data, state.photos, base);
+    if (!MSM.login(prof, !EDIT)) { $('err-sum').textContent = 'This browser could not save the profile (storage is full or blocked). Please remove a photo and try again.'; return; }
     try { localStorage.removeItem(DRAFT_KEY); } catch (x) {}
+    if (EDIT) { $('done-title').textContent = 'Your profile is updated, '; $('done-text').textContent = 'Your changes are saved.'; }
     $('done-name').textContent = (state.data.name || '').split(/\s+/)[0];
+    var df = $('demo-fill'); if (df) df.hidden = true;
     form.hidden = true; $('prog').hidden = true;
     document.querySelector('.rail').hidden = true;
+    document.querySelector('.reg-grid').classList.add('is-done');
+    if (MSM.refreshHeader) MSM.refreshHeader();
     $('done').hidden = false; $('done').focus();
     window.scrollTo(0, 0);
   });
@@ -360,7 +376,7 @@
   $('restart').addEventListener('click', function () {
     if (!window.confirm('Clear all answers and start again?')) return;
     try { localStorage.removeItem(DRAFT_KEY); } catch (x) {}
-    state = { step: 0, max: 0, data: {}, photos: [null, null, null] };
+    state = { step: 0, max: 0, data: {}, photos: [null, null, null], demoId: null };
     STEPS.forEach(function (s) { s.fields.forEach(function (f) { if (f.def) state.data[f.n] = f.def; }); });
     $('draft-msg').textContent = 'Answers cleared.';
     renderStep(true);
@@ -407,21 +423,72 @@
     if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { if (err) err.textContent = 'Please choose a JPG, PNG or WebP image.'; return; }
     if (file.size > 5 * 1024 * 1024) { if (err) err.textContent = 'This photo is larger than 5 MB. Please choose a smaller one.'; return; }
     collect();
-    state.photos[+i] = URL.createObjectURL(file);
-    renderStep(false);
-    var rm = form.querySelector('[data-rm="' + i + '"]'); if (rm) rm.focus();
+    shrink(file, function (url) {
+      state.photos[+i] = url;
+      renderStep(false);
+      var rm = form.querySelector('[data-rm="' + i + '"]'); if (rm) rm.focus();
+    });
   });
   body.addEventListener('click', function (ev) {
     var b = ev.target.closest && ev.target.closest('[data-rm]'); if (!b) return;
     var i = +b.getAttribute('data-rm');
     collect();
-    if (state.photos[i]) URL.revokeObjectURL(state.photos[i]);
     state.photos[i] = null;
     renderStep(false);
     var inp = $('ph-' + i); if (inp) inp.focus();
   });
 
+  /* Photos are made small (max 600 px, JPEG) so the demo member fits in this browser's storage */
+  function shrink(file, done) {
+    var img = new Image(), src = URL.createObjectURL(file);
+    img.onload = function () {
+      var k = Math.min(1, 600 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(src); done(c.toDataURL('image/jpeg', 0.78));
+    };
+    img.onerror = function () { URL.revokeObjectURL(src); var er = $('f-photos-err'); if (er) er.textContent = 'This photo could not be read. Please try another one.'; };
+    img.src = src;
+  }
+
+  /* ---------- demo: fill every step from the sample groom MS1004 (single source: profiles-data.js) ---------- */
+  function ensureOpts(d) {                       // add sample values the option lists do not have yet (for example "South Kerala")
+    Object.keys(d).forEach(function (k) {
+      var f = byName[k]; if (!f || !f.opts) return;
+      var vals = Array.isArray(d[k]) ? d[k] : [d[k]];
+      vals.forEach(function (v) { if (v && !f.opts.some(function (x) { return (typeof x === 'string' ? x : x.v) === v; })) f.opts.push(v); });
+    });
+  }
+  function fillDemo() {
+    var p = MSM.demoProfile(); if (!p) return;
+    var d = MSM.formFromProfile(p, true);
+    ensureOpts(d);
+    state.data = d; state.demoId = p.id;
+    state.photos = [0, 1, 2].map(function (k) { return (p.photos || [])[k] || null; });
+    state.max = STEPS.length - 1;
+    if (STEPS[state.step].id === 'review') state.step = 0;
+    renderStep(true); saveDraft();
+    $('demo-msg').textContent = 'Done. Every step now has ' + window.MS.shortName(p) + '\'s details and 3 photos. Press Continue to check each step, then Create my profile.';
+  }
+  var demoBtn = $('demo-btn');
+  if (demoBtn) demoBtn.addEventListener('click', fillDemo);
+
   /* ---------- start ---------- */
-  if (loadDraft()) $('draft-msg').textContent = 'Welcome back. We restored your saved answers.';
+  if (EDIT) {
+    var fd = MSM.formFromProfile(ME, false);
+    ensureOpts(fd);
+    Object.keys(fd).forEach(function (k) { state.data[k] = fd[k]; });
+    state.photos = [0, 1, 2].map(function (k) { return (ME.photos || [])[k] || null; });
+    state.max = STEPS.length - 1;
+    var st = +QS.get('step'); if (st >= 0 && st < STEPS.length) state.step = st;
+    $('pg-kicker').textContent = 'My profile'; $('pg-title').innerHTML = 'Edit your <em>profile</em>';
+    $('pg-lede').textContent = 'Change any answer, then save on the last step. Your mobile number and email are not shown here.';
+    var df = $('demo-fill'); if (df) df.hidden = true;
+    document.title = 'Edit your profile | mangalyasutra.com';
+  } else {
+    if (ME) { var lo = $('logged-note'); if (lo) { lo.hidden = false; lo.querySelector('strong').textContent = window.MS.shortName(ME); } }
+    if (loadDraft()) $('draft-msg').textContent = 'Welcome back. We restored your saved answers.';
+    if (state.demoId) ensureOpts(state.data);
+  }
   renderStep(false);
 })();

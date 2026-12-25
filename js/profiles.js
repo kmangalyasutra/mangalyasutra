@@ -1,10 +1,13 @@
-/* mangalyasutra.com: Browse profiles (brides and grooms in one list).
+/* mangalyasutra.com: Browse profiles (the opposite gender of the logged-in member only).
    Runs on the SAMPLE data in profiles-data.js until the search API is back.
    Filter choices (not personal data) are kept in the page address so Back and sharing work. */
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var M = window.MS, L = window.MS_LISTS, ALL = window.MS_PROFILES || [];
+  var M = window.MS, L = window.MS_LISTS;
+  if (!window.MSM || !MSM.isIn()) return;                 // members only (member.js sends guests to /login)
+  var ME = MSM.me(), ALL = MSM.others();
+  var WHO = ME.g === 'M' ? 'F' : 'M';                     // a groom sees brides only, a bride sees grooms only
   var PAGE = 8, shown = PAGE;
   var form = $('fform'), panel = $('filters'), openBtn = $('open-filters');
   var multi = ['marital', 'comm', 'district', 'diet'];
@@ -38,13 +41,11 @@
       f[k] = [].filter.call(form.querySelectorAll('input[name="' + k + '"]'), function (i) { return i.checked; }).map(function (i) { return i.value; });
     });
     f.photo = form.elements.photo.checked; f.verified = form.elements.verified.checked;
-    f.who = (document.querySelector('input[name="who"]:checked') || {}).value || 'all';
     f.q = $('q').value.trim(); f.sort = $('sort').value;
     return f;
   }
   function writeUrl(f) {
     var u = new URLSearchParams();
-    if (f.who !== 'all') u.set('who', f.who);
     if (f.q) u.set('q', f.q);
     if (f.sort !== 'photo') u.set('sort', f.sort);
     single.forEach(function (k) { if (f[k]) u.set(k, f[k]); });
@@ -57,7 +58,6 @@
   }
   function loadUrl() {
     var u = new URLSearchParams(location.search);
-    var w = u.get('who'); if (w === 'F' || w === 'M') document.querySelector('input[name="who"][value="' + w + '"]').checked = true;
     if (u.get('q')) $('q').value = u.get('q');
     if (u.get('sort') && $('sort').querySelector('option[value="' + u.get('sort') + '"]')) $('sort').value = u.get('sort');
     single.forEach(function (k) { var v = u.get(k); if (v && form.elements[k].querySelector('option[value="' + CSS.escape(v) + '"]')) form.elements[k].value = v; });
@@ -71,7 +71,6 @@
 
   /* ---------- filtering ---------- */
   function match(p, f) {
-    if (f.who !== 'all' && p.g !== f.who) return false;
     if (f.q) {
       var q = f.q.toLowerCase();
       if ((p.first + ' ' + p.last).toLowerCase().indexOf(q) < 0 && p.id.toLowerCase().indexOf(q) < 0) return false;
@@ -102,31 +101,12 @@
     return list.slice().sort(by[how] || by.new);
   }
 
-  /* ---------- rendering ---------- */
-  var NEW_SINCE = '2026-12-14';
-  function photoHtml(p, cls) {
-    var g = p.g === 'F' ? 'i-female' : 'i-male';
-    if (p.photo && p.photoVis === 'all') return '<div class="' + cls + '"><img src="' + p.photo + '" alt="" loading="lazy" decoding="async"></div>';
-    if (p.photo) return '<div class="' + cls + ' blur"><img src="' + p.photo + '" alt="" loading="lazy" decoding="async"><span class="lock"><svg aria-hidden="true"><use href="#i-lock"/></svg>After interest</span></div>';
-    return '<div class="' + cls + '"><svg class="av" aria-hidden="true" viewBox="0 0 80 100"><use href="#' + g + '"/></svg></div>';
-  }
+  /* ---------- rendering (card markup is shared: MS.card in profiles-data.js) ---------- */
   function card(p) {
-    var e = M.esc, who = p.g === 'F' ? 'Bride' : 'Groom';
-    var badges = '';
-    if (p.verified) badges += '<span class="badge ok"><svg aria-hidden="true"><use href="#i-check"/></svg>Mobile verified</span>';
-    if (p.marital !== 'Never married') badges += '<span class="badge">' + e(p.marital) + '</span>';
-    if (p.joined >= NEW_SINCE) badges += '<span class="badge new">New</span>';
-    return '<li class="mcard">' + photoHtml(p, 'ph') +
-      '<div class="mc-body">' +
-        '<div class="mc-top"><h3><a class="mc-link" href="/profile?id=' + e(p.id) + '">' + e(M.shortName(p)) + '<span class="sr-only">, ' + who + ', view full profile</span></a></h3><span class="mc-id">' + e(p.id) + '</span></div>' +
-        '<p class="mc-meta">' + p.age + ' yrs &middot; ' + M.height(p.h) + ' &middot; ' + e(p.comm === 'Other' && p.sub ? p.sub : p.comm) + '</p>' +
-        '<ul class="mc-lines">' +
-          '<li><svg aria-hidden="true"><use href="#i-pin"/></svg><span>' + e(p.country !== 'India' ? p.district + ' (lives in ' + p.country + ')' : p.district) + '</span></li>' +
-          '<li><svg aria-hidden="true"><use href="#i-book"/></svg><span>' + e(p.eduDetail || p.edu) + '</span></li>' +
-          '<li><svg aria-hidden="true"><use href="#i-brief"/></svg><span>' + e(p.job) + '</span></li>' +
-        '</ul>' +
-        '<div class="mc-foot">' + badges + '<span class="mc-more" aria-hidden="true">View profile<svg><use href="#i-arrow"/></svg></span></div>' +
-      '</div></li>';
+    var b = '';
+    if (window.MSM && MSM.hasInterest(p.id)) b += '<span class="badge ok">Interest sent</span>';
+    if (window.MSM && MSM.isShort(p.id)) b += '<span class="badge new">Shortlisted</span>';
+    return M.card(p, { badges: b });
   }
 
   function chipList(f) {
@@ -156,7 +136,7 @@
     if (!keepShown) shown = PAGE;
     var list = sortList(ALL.filter(function (p) { return match(p, f); }), f.sort);
     lastList = list;
-    var noun = f.who === 'F' ? (list.length === 1 ? 'bride' : 'brides') : f.who === 'M' ? (list.length === 1 ? 'groom' : 'grooms') : (list.length === 1 ? 'profile' : 'profiles');
+    var noun = (WHO === 'F' ? 'bride' : 'groom') + (list.length === 1 ? '' : 's');
     $('rcount').textContent = list.length + ' ' + noun;
     $('results').innerHTML = list.slice(0, shown).map(card).join('');
     $('empty').hidden = list.length > 0;
@@ -174,7 +154,6 @@
 
   /* ---------- events ---------- */
   form.addEventListener('change', function () { render(); });
-  [].forEach.call(document.querySelectorAll('input[name="who"]'), function (r) { r.addEventListener('change', function () { render(); }); });
   $('sort').addEventListener('change', function () { render(true); });
   var qt; $('q').addEventListener('input', function () { clearTimeout(qt); qt = setTimeout(function () { render(); }, 200); });
   $('chips').addEventListener('click', function (e) {
@@ -189,7 +168,7 @@
     [].forEach.call(form.querySelectorAll('input[type=checkbox]'), function (i) { i.checked = false; });
   }
   $('reset-filters').addEventListener('click', function () { resetAll(); render(); });
-  $('empty-reset').addEventListener('click', function () { resetAll(); $('q').value = ''; document.querySelector('input[name="who"][value="all"]').checked = true; render(); $('q').focus(); });
+  $('empty-reset').addEventListener('click', function () { resetAll(); $('q').value = ''; render(); $('q').focus(); });
   $('more').addEventListener('click', function () {
     var first = shown; shown += PAGE; render(true);
     var link = $('results').children[first] && $('results').children[first].querySelector('a');
@@ -228,6 +207,17 @@
     if (wide.matches) { panel.classList.remove('open'); panel.removeAttribute('role'); panel.removeAttribute('aria-modal'); document.documentElement.classList.remove('no-scroll'); }
   });
 
+  /* "You" strip at the top */
+  var you = $('you');
+  if (you) {
+    you.innerHTML = '<span class="you-av" aria-hidden="true">' + (ME.photo ? '<img src="' + M.esc(ME.photo) + '" alt="">' : M.esc(ME.first.charAt(0))) + '</span>' +
+      '<p>Logged in as <strong>' + M.esc(M.shortName(ME)) + '</strong> (' + M.esc(ME.id) + '). Showing ' + (WHO === 'F' ? 'brides' : 'grooms') + ' only.</p>' +
+      '<a class="linklike" href="/my-profile">My profile</a>';
+    you.hidden = false;
+  }
+
+  var noun2 = WHO === 'F' ? 'Brides' : 'Grooms';
+  $('list-lede').textContent = noun2 + ' who may suit you. Use the filters to narrow the list, then open a profile to see the full details.';
   loadUrl();
   render();
 })();

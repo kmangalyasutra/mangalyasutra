@@ -5,13 +5,18 @@
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
   var M = window.MS, e = M.esc;
+  if (!window.MSM || !MSM.isIn()) return;                  // members only (member.js sends guests to /login)
+  var OWN = document.documentElement.getAttribute('data-page') === 'my-profile';
+  var me = MSM.me();
   var id = (new URLSearchParams(location.search).get('id') || '').toUpperCase();
-  var p = M.byId(id), root = $('pf');
+  if (!OWN && id === me.id) { location.replace('/my-profile'); return; }
+  var p = OWN ? me : M.byId(id), root = $('pf');
+  if (!OWN && p && !MSM.canSee(p)) p = null;              // same gender: treated as not available
 
   /* Back to the same filtered list, if the visitor came from it */
   var listUrl = null, order = null;
   try { listUrl = sessionStorage.getItem('ms-list-url'); order = JSON.parse(sessionStorage.getItem('ms-list') || 'null'); } catch (x) {}
-  if (listUrl && /^\/profiles/.test(listUrl)) $('back').href = listUrl;
+  if (!OWN && listUrl && /^\/profiles/.test(listUrl)) $('back').href = listUrl;
 
   if (!p) {
     document.title = 'Profile not found | mangalyasutra.com';
@@ -22,7 +27,7 @@
 
   var she = p.g === 'F', who = she ? 'Bride' : 'Groom', her = she ? 'her' : 'his', sheW = she ? 'she' : 'he';
   var name = M.shortName(p);
-  document.title = name + ' (' + p.id + ') | mangalyasutra.com';
+  document.title = (OWN ? 'My profile: ' : '') + name + ' (' + p.id + ') | mangalyasutra.com';
   var lockTxt = 'Shared after ' + sheW + ' accepts your interest';
   var LOCK = { lock: true };
 
@@ -67,8 +72,10 @@
     '<aside class="pcard-main" aria-label="Summary">' + gal +
       '<div class="pf-name"><h1>' + e(name) + '</h1>' + badges + '</div>' +
       '<p class="pf-sub">' + who + ' &middot; ' + e(p.id) + ' &middot; Profile created by ' + e(p.createdBy.toLowerCase() === 'self' ? 'self' : her + ' ' + p.createdBy.toLowerCase()) + '</p>' +
-      '<div class="pf-acts"><button type="button" class="btn" data-interest><svg aria-hidden="true"><use href="#i-heart"/></svg>Send interest</button>' +
-      '<button type="button" class="btn btn-line" id="shortlist" aria-pressed="false"><svg aria-hidden="true"><use href="#i-star"/></svg>Shortlist</button></div>' +
+      (OWN
+        ? '<div class="pf-acts"><a class="btn" href="/register-full?edit=1">Edit profile</a><a class="btn btn-line" href="/member">Dashboard</a></div>'
+        : '<div class="pf-acts"><button type="button" class="btn" data-interest><svg aria-hidden="true"><use href="#i-heart"/></svg>Send interest</button>' +
+          '<button type="button" class="btn btn-line" id="shortlist" aria-pressed="false"><svg aria-hidden="true"><use href="#i-star"/></svg>Shortlist</button></div>') +
       '<p class="pf-status" id="pf-status" role="status" aria-live="polite"></p>' +
       '<dl class="kf">' + facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + e(f[1]) + '</dd></div>'; }).join('') + '</dl>' +
     '</aside>';
@@ -103,7 +110,7 @@
       '<p style="margin-top:12px">Send an interest first. When ' + p.first + ' accepts, you can message each other and see the contact details ' + sheW + ' chooses to share.</p>', ' sec-contact');
 
   root.innerHTML = '<div class="pf-grid">' + summary + '<div class="secs">' + sections +
-    '<p class="pf-end"><button type="button" class="linklike pf-report" id="report"><svg aria-hidden="true"><use href="#i-flag"/></svg>Report this profile</button></p></div></div>';
+    (OWN ? '' : '<p class="pf-end"><button type="button" class="linklike pf-report" id="report"><svg aria-hidden="true"><use href="#i-flag"/></svg>Report this profile</button></p>') + '</div></div>';
 
   /* ---------- slider behaviour ---------- */
   var track = $('gal-track');
@@ -123,33 +130,54 @@
     mark(0);
   }
 
+  if (OWN) return;                                         // my own profile: no interest, shortlist, report or prev/next
+
   /* ---------- phone action bar ---------- */
   var bar = $('actbar');
   bar.innerHTML = '<p class="actbar-name">' + e(name) + '<small>' + p.age + ' yrs &middot; ' + e(p.district) + '</small></p><button type="button" class="btn" data-interest><svg aria-hidden="true"><use href="#i-heart"/></svg>Send interest</button>';
   bar.hidden = false;
   document.body.classList.add('has-actbar');
 
-  /* ---------- actions (preview only: nothing is sent) ---------- */
-  var status = $('pf-status');
-  function sent(btn) {
-    [].forEach.call(document.querySelectorAll('[data-interest]'), function (b) {
-      b.disabled = true; b.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg>Interest sent';
-    });
-    status.textContent = 'Interest sent to ' + p.first + '. We will tell you when ' + sheW + ' replies. (Preview: nothing was sent.)';
+  /* ---------- actions: saved on this device (demo), nothing is sent ---------- */
+  var status = $('pf-status'), sl = $('shortlist');
+  function say(text, undo) {
+    status.innerHTML = e(text) + (undo ? ' <button type="button" class="linklike" id="undo">' + undo + '</button>' : '');
+    var u = $('undo'); if (u) u.addEventListener('click', function () { undoFn(); });
   }
-  [].forEach.call(document.querySelectorAll('[data-interest]'), function (b) { b.addEventListener('click', sent); });
-  $('shortlist').addEventListener('click', function () {
-    var on = this.getAttribute('aria-pressed') !== 'true';
-    this.setAttribute('aria-pressed', on ? 'true' : 'false');
-    this.lastChild.textContent = on ? 'Shortlisted' : 'Shortlist';
-    status.textContent = on ? p.first + ' is in your shortlist.' : p.first + ' was removed from your shortlist.';
+  var undoFn = function () {};
+  function paintInterest() {
+    var on = MSM.hasInterest(p.id);
+    [].forEach.call(document.querySelectorAll('[data-interest]'), function (b) {
+      b.disabled = on;
+      b.innerHTML = on ? '<svg aria-hidden="true"><use href="#i-check"/></svg>Interest sent' : '<svg aria-hidden="true"><use href="#i-heart"/></svg>Send interest';
+    });
+  }
+  function paintShort() {
+    var on = MSM.isShort(p.id);
+    sl.setAttribute('aria-pressed', on ? 'true' : 'false');
+    sl.lastChild.textContent = on ? 'Shortlisted' : 'Shortlist';
+  }
+  [].forEach.call(document.querySelectorAll('[data-interest]'), function (b) {
+    b.addEventListener('click', function () {
+      MSM.setInterest(p.id, true); paintInterest();
+      undoFn = function () { MSM.setInterest(p.id, false); paintInterest(); say('Interest withdrawn.'); var b2 = document.querySelector('.pf-acts [data-interest]'); if (b2) b2.focus(); };
+      say('Interest sent to ' + p.first + '. (Demo: saved on this device only, nothing was sent.)', 'Undo');
+    });
   });
+  sl.addEventListener('click', function () {
+    var on = !MSM.isShort(p.id);
+    MSM.setShort(p.id, on); paintShort();
+    say(on ? p.first + ' is in your shortlist.' : p.first + ' was removed from your shortlist.');
+  });
+  if (MSM.hasInterest(p.id)) { paintInterest(); say('You sent an interest to ' + p.first + '.', 'Withdraw interest'); undoFn = function () { MSM.setInterest(p.id, false); paintInterest(); say('Interest withdrawn.'); }; }
+  paintShort();
   $('report').addEventListener('click', function () {
     status.textContent = 'Thank you. To report a profile, please use the Contact page and quote ' + p.id + '. (Report form coming with the member area.)';
   });
 
-  /* ---------- previous / next in the current list ---------- */
-  var ids = (order && order.indexOf(p.id) >= 0) ? order : window.MS_PROFILES.map(function (x) { return x.id; });
+  /* ---------- previous / next in the current list (never includes me) ---------- */
+  var ids = (order && order.indexOf(p.id) >= 0) ? order : MSM.others().map(function (x) { return x.id; });
+  ids = ids.filter(function (x) { return x !== me.id; });
   var i = ids.indexOf(p.id), prev = ids[i - 1], next = ids[i + 1];
   function nav(pid, cls, label) {
     if (!pid) return '<span class="' + cls + '" aria-disabled="true"><svg aria-hidden="true"><use href="#i-arrow"/></svg>' + label + '</span>';

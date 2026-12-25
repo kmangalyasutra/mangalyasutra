@@ -61,7 +61,7 @@
 
   /* Helpers shared by the list and profile pages */
   window.MS = {
-    shortName: function (p) { return p.first + ' ' + p.last.charAt(0) + '.'; },
+    shortName: function (p) { return p.first + (p.last ? ' ' + p.last.charAt(0) + '.' : ''); },
     height: function (cm) {
       var inch = Math.round(cm / 2.54), ft = Math.floor(inch / 12);
       return ft + ' ft ' + (inch % 12) + ' in';
@@ -74,5 +74,35 @@
       return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
     },
     lists: L
+  };
+
+  /* One result card, shared by Browse, Dashboard and Shortlist / Interests.
+     o.top: html over the photo (match %), o.why: short reasons, o.badges: extra badges, o.action: a button (sits above the card link) */
+  var NEW_SINCE = '2026-12-14';
+  window.MS.photoHtml = function (p, cls) {
+    var g = p.g === 'F' ? 'i-female' : 'i-male', top = arguments[2] || '';
+    if (p.photo && p.photoVis === 'all') return '<div class="' + cls + '"><img src="' + p.photo + '" alt="" loading="lazy" decoding="async">' + top + '</div>';
+    if (p.photo) return '<div class="' + cls + ' blur"><img src="' + p.photo + '" alt="" loading="lazy" decoding="async"><span class="lock"><svg aria-hidden="true"><use href="#i-lock"/></svg>After interest</span>' + top + '</div>';
+    return '<div class="' + cls + '"><svg class="av" aria-hidden="true" viewBox="0 0 80 100"><use href="#' + g + '"/></svg>' + top + '</div>';
+  };
+  window.MS.card = function (p, o) {
+    o = o || {};
+    var M = window.MS, e = M.esc, who = p.g === 'F' ? 'Bride' : 'Groom', badges = '';
+    if (p.verified) badges += '<span class="badge ok"><svg aria-hidden="true"><use href="#i-check"/></svg>Mobile verified</span>';
+    if (p.marital !== 'Never married') badges += '<span class="badge">' + e(p.marital) + '</span>';
+    if (p.joined >= NEW_SINCE) badges += '<span class="badge new">New</span>';
+    badges += o.badges || '';
+    return '<li class="mcard' + (o.cls ? ' ' + o.cls : '') + '">' + M.photoHtml(p, 'ph', o.top) +
+      '<div class="mc-body">' +
+        '<div class="mc-top"><h3><a class="mc-link" href="/profile?id=' + e(p.id) + '">' + e(M.shortName(p)) + '<span class="sr-only">, ' + who + (o.sr || '') + ', view full profile</span></a></h3><span class="mc-id">' + e(p.id) + '</span></div>' +
+        '<p class="mc-meta">' + p.age + ' yrs &middot; ' + M.height(p.h) + ' &middot; ' + e(p.comm === 'Other' && p.sub ? p.sub : p.comm) + '</p>' +
+        '<ul class="mc-lines">' +
+          '<li><svg aria-hidden="true"><use href="#i-pin"/></svg><span>' + e(p.country !== 'India' ? p.district + ' (lives in ' + p.country + ')' : p.district) + '</span></li>' +
+          '<li><svg aria-hidden="true"><use href="#i-book"/></svg><span>' + e(p.eduDetail || p.edu) + '</span></li>' +
+          '<li><svg aria-hidden="true"><use href="#i-brief"/></svg><span>' + e(p.job) + '</span></li>' +
+        '</ul>' +
+        (o.why && o.why.length ? '<ul class="why" aria-label="Why this is a match">' + o.why.map(function (w) { return '<li><svg aria-hidden="true"><use href="#i-check"/></svg>' + e(w) + '</li>'; }).join('') + '</ul>' : '') +
+        '<div class="mc-foot">' + badges + (o.action || '<span class="mc-more" aria-hidden="true">View profile<svg><use href="#i-arrow"/></svg></span>') + '</div>' +
+      '</div></li>';
   };
 })();
