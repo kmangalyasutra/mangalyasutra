@@ -30,8 +30,8 @@
     { id: 'basic', title: 'Basic details', sub: 'Tell us who this profile is for.', fields: [
       { n: 'createdFor', t: 'pills', l: 'This profile is for', req: true, msg: 'Please choose who this profile is for.', opts: ['Myself', 'My son', 'My daughter', 'My brother', 'My sister', 'A relative', 'A friend'] },
       { n: 'name', t: 'text', l: 'Full name of the bride or groom', req: true, msg: 'Please enter the full name.', ac: 'name', max: 60, hint: 'Other members see only the first name and the first letter of the surname.' },
-      { n: 'gender', t: 'pills', l: 'Gender', req: true, msg: 'Please choose Female or Male.', opts: ['Female', 'Male'] },
-      { n: 'dob', t: 'date', l: 'Date of birth', req: true, hint: 'Members see only the age. Indian law: grooms 21 or older, brides 18 or older.' },
+      { n: 'gender', t: 'pills', cards: true, l: 'Bride or groom?', req: true, msg: 'Please choose Bride or Groom.', hint: EDIT ? 'This cannot be changed after registration.' : '', opts: [{ v: 'Female', t: 'Bride', pic: 'i-bride' }, { v: 'Male', t: 'Groom', pic: 'i-groom' }] },
+      { n: 'dob', t: 'dob', l: 'Date of birth', req: true, hint: 'Members see only the age. Indian law: grooms 21 or older, brides 18 or older.' },
       { n: 'marital', t: 'select', l: 'Marital status', req: true, opts: L.marital },
       { n: 'children', t: 'select', l: 'Children', opts: ['No children', '1, living with me', '1, not living with me', '2 or more, living with me', '2 or more, not living with me'], show: function (d) { return d.marital && d.marital !== 'Never married'; } },
       { n: 'tongue', t: 'select', l: 'Mother tongue', req: true, opts: L.tongues },
@@ -112,10 +112,11 @@
     ] },
     { id: 'review', title: 'Check and submit', sub: 'Read through your answers. Use Edit to change anything.', fields: [] }
   ];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
   var VIS = { 'private': 'Private', 'interest': 'After interest' };
 
   /* ---------- state ---------- */
-  var state = { step: 0, max: 0, data: {}, photos: [null, null, null], demoId: null };
+  var state = { step: 0, max: 0, data: {}, photos: [null, null, null], demoId: null, dob: null };   // dob: { d, m, y } as typed; data.dob holds YYYY-MM-DD or ''
   var byName = {};
   STEPS.forEach(function (s, i) { s.fields.forEach(function (f) { f.step = i; byName[f.n] = f; if (f.def && state.data[f.n] == null) state.data[f.n] = f.def; }); });
 
@@ -132,6 +133,20 @@
     var desc = ' aria-describedby="' + id + '-err' + (f.hint ? ' ' + id + '-hint' : '') + '"';
     var req = f.req ? ' required aria-required="true"' : '';
     var cls = 'field' + (f.half ? ' half' : '');
+    if (f.cards) {
+      return '<fieldset class="' + cls + '" data-f="' + f.n + '"' + desc + '><legend>' + label(f) + '</legend><div class="bg-cards' + (EDIT ? ' is-locked' : '') + '">' +
+        f.opts.map(function (x, i) { return '<label><input type="radio" name="' + f.n + '" value="' + e(x.v) + '" id="' + id + '-' + i + '"' + (v === x.v ? ' checked' : '') + (f.req && i === 0 ? ' required' : '') + '><span class="bg-card"><svg class="pic" aria-hidden="true"><use href="#' + x.pic + '"/></svg>' + e(x.t) + '<span class="tick"><svg aria-hidden="true"><use href="#i-check"/></svg></span></span></label>'; }).join('') +
+        '</div>' + hint + err + '</fieldset>';
+    }
+    if (f.t === 'dob') {
+      var p = dobParts(), box = function (k, l, ph) {
+        return '<div><label for="' + id + '-' + k + '">' + l + '</label><input id="' + id + '-' + k + '" data-dob="' + k + '" type="text" inputmode="numeric" autocomplete="off" placeholder="' + ph + '" value="' + e(p[k]) + '" aria-describedby="' + (k === 'd' ? id + '-tip ' : '') + id + '-err"' + req + '></div>';
+      };
+      return '<fieldset class="' + cls + '" data-f="' + f.n + '"' + desc + '><legend>' + label(f) + '</legend><div class="dob">' + box('d', 'Day', 'DD') +
+        '<div><label for="' + id + '-m">Month</label><select id="' + id + '-m" data-dob="m" autocomplete="off" aria-describedby="' + id + '-err"' + req + '><option value="">Month</option>' +
+        MONTHS.map(function (x, i) { var mm = two(i + 1); return '<option value="' + mm + '"' + (p.m === mm ? ' selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
+        box('y', 'Year', 'YYYY') + '</div><p class="sr-only" id="' + id + '-tip">After the day is typed, you move to Month.</p><p class="agebox" id="f-dob-age" aria-live="polite"></p>' + hint + err + '</fieldset>';
+    }
     if (f.t === 'pills' || f.t === 'checks') {
       var type = f.t === 'pills' ? 'radio' : 'checkbox', vals = Array.isArray(v) ? v : [v];
       return '<fieldset class="' + cls + '" data-f="' + f.n + '"' + desc + '><legend>' + label(f) + '</legend><div class="opts">' +
@@ -160,11 +175,10 @@
       input = '<div class="phone"><span class="cc" aria-hidden="true">+91</span><input id="' + id + '" name="' + f.n + '" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit number" value="' + e(v || '') + '"' + desc + req + '></div>';
     } else {
       var t = f.t === 'number' ? 'number' : f.t;
-      var extra = (f.max && t !== 'number' ? ' maxlength="' + f.max + '"' : '') + (t === 'number' ? ' inputmode="numeric" min="' + f.min + '" max="' + f.max + '"' : '') + (f.ac ? ' autocomplete="' + f.ac + '"' : '') + (t === 'date' ? ' max="' + new Date().toISOString().slice(0, 10) + '"' : '');
+      var extra = (f.max && t !== 'number' ? ' maxlength="' + f.max + '"' : '') + (t === 'number' ? ' inputmode="numeric" min="' + f.min + '" max="' + f.max + '"' : '') + (f.ac ? ' autocomplete="' + f.ac + '"' : '');
       input = '<input id="' + id + '" name="' + f.n + '" type="' + t + '" value="' + e(v || '') + '"' + extra + desc + req + '>';
     }
-    var age = f.n === 'dob' ? '<p class="agebox" id="f-dob-age" aria-live="polite"></p>' : '';
-    return '<div class="' + cls + '" data-f="' + f.n + '"><label for="' + id + '">' + label(f) + '</label>' + input + age + hint + err + '</div>';
+    return '<div class="' + cls + '" data-f="' + f.n + '"><label for="' + id + '">' + label(f) + '</label>' + input + hint + err + '</div>';
   }
 
   function renderStep(focus) {
@@ -213,6 +227,10 @@
     var s = STEPS[state.step];
     s.fields.forEach(function (f) {
       if (f.t === 'photos') return;
+      if (f.t === 'dob') {
+        if ($('f-dob-d')) { state.dob = { d: $('f-dob-d').value, m: $('f-dob-m').value, y: $('f-dob-y').value }; state.data.dob = dobIso(state.dob); }
+        return;
+      }
       var els = form.querySelectorAll('[name="' + f.n + '"]');
       if (!els.length) return;
       if (f.t === 'checks') state.data[f.n] = [].filter.call(els, function (x) { return x.checked; }).map(function (x) { return x.value; });
@@ -220,6 +238,47 @@
       else if (f.t === 'consent') state.data[f.n] = els[0].checked;
       else state.data[f.n] = els[0].value.trim();
     });
+  }
+
+  /* ---------- date of birth: typed as day, month, year ---------- */
+  function two(n) { return ('0' + n).slice(-2); }
+  function dobParts() {                          // what is in the boxes, or the saved date split into three
+    if (state.dob) return state.dob;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(state.data.dob || '');
+    return m ? { d: m[3], m: m[2], y: m[1] } : { d: '', m: '', y: '' };
+  }
+  function dobIso(p) {                           // 'YYYY-MM-DD' only for a full date that really exists, else ''
+    if (!p.d || !p.m || p.y.length !== 4) return '';
+    var t = new Date(+p.y, +p.m - 1, +p.d);
+    return t.getFullYear() === +p.y && t.getMonth() === +p.m - 1 && t.getDate() === +p.d ? p.y + '-' + p.m + '-' + two(p.d) : '';
+  }
+  function dobProblem(d) {                       // { msg, bad: boxes to mark, first one gets the focus }
+    var p = dobParts(), none = ['d', 'm', 'y'].filter(function (k) { return !p[k]; });
+    if (none.length === 3) return { msg: 'Please enter the date of birth.', bad: none };
+    if (none.length) return { msg: 'Enter the day, month and year.', bad: none };
+    if (p.y.length !== 4) return { msg: 'Enter the year with four digits.', bad: ['y'] };
+    var iso = dobIso(p);
+    if (!iso) return { msg: 'This date does not exist. Check the day and month.', bad: ['d', 'm'] };
+    var a = ageFrom(iso), msg = '';
+    if (a == null || a < 0 || a > 80) msg = 'Enter a valid date of birth.';
+    else if (d.gender === 'Male' && a < 21) msg = 'Grooms must be 21 or older to register (Indian law).';
+    else if (a < 18) msg = 'Brides must be 18 or older to register (Indian law).';
+    return { msg: msg, bad: msg ? ['y'] : [] };
+  }
+  function readDate(text) {                      // pasted date, day first: 12/05/1995, 12-5-95, 12051995, 12 May 1995, 1995-05-12
+    var s = String(text).trim().toLowerCase(), m, d, mo, y;
+    if ((m = /^(\d{4})[-\/. ](\d{1,2})[-\/. ](\d{1,2})$/.exec(s))) { y = m[1]; mo = +m[2]; d = +m[3]; }
+    else if ((m = /^(\d{1,2})\s*[-\/. ]\s*(\d{1,2})\s*[-\/. ]\s*(\d{4}|\d{2})$/.exec(s)) || (m = /^(\d{2})(\d{2})(\d{4})$/.exec(s))) { d = +m[1]; mo = +m[2]; y = m[3]; }
+    else if ((m = /^(\d{1,2})(?:st|nd|rd|th)?[\s\-\/.]*([a-z]{3,9})[\s\-\/.,]*(\d{4})$/.exec(s))) {
+      d = +m[1]; y = m[3]; mo = 0;
+      MONTHS.forEach(function (x, i) { if (x.toLowerCase().indexOf(m[2]) === 0) mo = i + 1; });
+    } else return null;
+    if (y.length === 2) y = String(+y + (+y > new Date().getFullYear() % 100 ? 1900 : 2000));
+    return d >= 1 && d <= 31 && mo >= 1 && mo <= 12 ? { d: two(d), m: two(mo), y: y } : null;
+  }
+  function putDate(p) {
+    $('f-dob-d').value = p.d; $('f-dob-m').value = p.m; $('f-dob-y').value = p.y;
+    collect(); showAge(); showErr(byName.dob, check(byName.dob, state.data)); $('f-dob-y').focus(); later();
   }
 
   /* ---------- validation ---------- */
@@ -238,6 +297,7 @@
   }
   function check(f, d) {
     if (f.show && !f.show(d, state)) return '';
+    if (f.n === 'dob') return dobProblem(d).msg;
     var v = d[f.n], empty = v == null || v === '' || v === false || (Array.isArray(v) && !v.length);
     if (f.req && empty) {
       if (f.msg) return f.msg;
@@ -249,12 +309,6 @@
       case 'name': return v.length >= 2 && /^[\p{L}\p{M} .'\-]+$/u.test(v) ? '' : 'Enter the name in letters only.';
       case 'mobile': return /^[6-9]\d{9}$/.test(v) ? '' : 'Enter a valid 10-digit Indian mobile number.';
       case 'email': return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter a valid email address, or leave it empty.';
-      case 'dob':
-        var a = ageFrom(v);
-        if (a == null || a < 0 || a > 80) return 'Enter a valid date of birth.';
-        if (d.gender === 'Male' && a < 21) return 'Grooms must be 21 or older to register (Indian law).';
-        if (a < 18) return 'Brides must be 18 or older to register (Indian law).';
-        return '';
       case 'weight': return +v >= 30 && +v <= 200 ? '' : 'Enter a weight between 30 and 200 kg.';
       case 'pAgeMax': return d.pAgeMin && +v < +d.pAgeMin ? '"Age to" must be the same as or more than "Age from".' : '';
       case 'pHMax': return d.pHMin && +v < +d.pHMin ? '"Height to" must be the same as or more than "Height from".' : '';
@@ -266,7 +320,8 @@
     var w = form.querySelector('[data-f="' + f.n + '"]'); if (!w) return;
     w.classList.toggle('has-error', !!msg);
     var p = $('f-' + f.n + '-err'); if (p) p.textContent = msg || '';
-    [].forEach.call(w.querySelectorAll('input,select,textarea'), function (el) { if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); });
+    var bad = f.n === 'dob' && msg ? dobProblem(state.data).bad : [];
+    [].forEach.call(w.querySelectorAll('input,select,textarea'), function (el) { var k = el.getAttribute('data-dob'); if (msg && (!k || bad.indexOf(k) >= 0)) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); });
   }
   function validateStep(i, show) {
     var bad = [];
@@ -279,7 +334,7 @@
     return bad;
   }
   function focusFirst(f) {
-    var el = form.querySelector('[name="' + f.n + '"]') || form.querySelector('[data-f="' + f.n + '"] input');
+    var el = f.n === 'dob' ? $('f-dob-' + (dobProblem(state.data).bad[0] || 'd')) : form.querySelector('[name="' + f.n + '"]') || form.querySelector('[data-f="' + f.n + '"] input');
     if (el) el.focus();
   }
 
@@ -300,7 +355,8 @@
         if (f.t === 'photos') { var n = state.photos.filter(Boolean).length; v = n ? n + ' photo' + (n > 1 ? 's' : '') : 'No photos yet'; }
         else if (f.t === 'consent') v = 'Confirmed';
         else if (f.n === 'mobile') v = '+91 ' + state.data.mobile;
-        else if (f.n === 'dob') v = state.data.dob + ' (age ' + ageFrom(state.data.dob) + ')';
+        else if (f.n === 'dob') { var dp = dobParts(); v = +dp.d + ' ' + MONTHS[+dp.m - 1] + ' ' + dp.y + ' (age ' + ageFrom(state.data.dob) + ')'; }
+        else if (f.cards) v = f.opts.filter(function (x) { return x.v === state.data[f.n]; })[0].t;
         else v = show(state.data[f.n]);
         return '<div><dt>' + e(f.l) + '</dt><dd>' + e(v) + (f.vis ? ' <span class="vis"><svg aria-hidden="true"><use href="#i-lock"/></svg>' + VIS[f.vis] + '</span>' : '') + '</dd></div>';
       }).join('');
@@ -316,13 +372,14 @@
     if (EDIT) return;
     var d = {};
     Object.keys(state.data).forEach(function (k) { if (NO_DRAFT.indexOf(k) < 0) d[k] = state.data[k]; });
-    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: 1, step: state.step, max: state.max, data: d, demoId: state.demoId, at: Date.now() })); $('draft-msg').textContent = 'Progress saved on this device (except mobile, email and private notes).'; } catch (x) {}
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify({ v: 1, step: state.step, max: state.max, data: d, dob: state.dob, demoId: state.demoId, at: Date.now() })); $('draft-msg').textContent = 'Progress saved on this device (except mobile, email and private notes).'; } catch (x) {}
   }
   function loadDraft() {
     try {
       var j = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
       if (!j || j.v !== 1) return false;
       Object.keys(j.data).forEach(function (k) { if (byName[k]) state.data[k] = j.data[k]; });
+      if (j.dob && !state.data.dob) state.dob = { d: String(j.dob.d || ''), m: String(j.dob.m || ''), y: String(j.dob.y || '') };   // half-typed date
       state.step = Math.min(j.step || 0, STEPS.length - 2); state.max = Math.min(j.max || 0, STEPS.length - 1);
       state.demoId = j.demoId || null;
       if (state.demoId) { var dp = window.MS.byId(state.demoId); if (dp && dp.photos) state.photos = [0, 1, 2].map(function (k) { return dp.photos[k] || null; }); }
@@ -376,7 +433,7 @@
   $('restart').addEventListener('click', function () {
     if (!window.confirm('Clear all answers and start again?')) return;
     try { localStorage.removeItem(DRAFT_KEY); } catch (x) {}
-    state = { step: 0, max: 0, data: {}, photos: [null, null, null], demoId: null };
+    state = { step: 0, max: 0, data: {}, photos: [null, null, null], demoId: null, dob: null };
     STEPS.forEach(function (s) { s.fields.forEach(function (f) { if (f.def) state.data[f.n] = f.def; }); });
     $('draft-msg').textContent = 'Answers cleared.';
     renderStep(true);
@@ -388,9 +445,11 @@
     var n = ev.target.name; if (!n || n === 'terms') return;
     if (ev.target.hasAttribute('data-ph')) return;
     collect();
-    if (n === 'createdFor' && AUTO_G[state.data.createdFor]) {
+    if (n === 'createdFor' && !EDIT && AUTO_G[state.data.createdFor]) {
       state.data.gender = AUTO_G[state.data.createdFor];
       var r = form.querySelector('input[name="gender"][value="' + state.data.gender + '"]'); if (r) r.checked = true;
+      showErr(byName.gender, '');
+      if (state.data.dob) showErr(byName.dob, check(byName.dob, state.data));
     }
     var f = byName[n];
     var deps = STEPS[state.step].fields.some(function (x) { return x.show; });
@@ -399,19 +458,50 @@
     }
     if (f) showErr(f, check(f, state.data));
     if (n === 'gender' && state.data.dob) showErr(byName.dob, check(byName.dob, state.data));
-    if (n === 'dob') showAge();
     later();
   });
   form.addEventListener('input', function (ev) {
     var t = ev.target;
+    if (t.hasAttribute('data-dob')) { typeDob(t, ev.inputType || ''); return; }
     if (t.name === 'mobile') t.value = t.value.replace(/\D/g, '').slice(0, 10);
     if (t.tagName === 'TEXTAREA') { var c = $(t.id + '-count'); if (c) c.textContent = t.value.length + ' / ' + t.maxLength; }
     if (t.closest('.has-error')) { collect(); var f = byName[t.name]; if (f) showErr(f, check(f, state.data)); }
     later();
   });
+  /* Date of birth boxes: digits only; Day moves on to Month; errors wait until the year is complete or the group is left */
+  function typeDob(t, how) {
+    var k = t.getAttribute('data-dob'), max = k === 'y' ? 4 : 2;
+    if (k !== 'm') {
+      var whole = t.value.length > max && readDate(t.value);          // a full date arrived without a paste event (some phone keyboards)
+      if (whole) { putDate(whole); return; }
+      var clean = t.value.replace(/\D/g, '').slice(0, max);
+      if (clean !== t.value) t.value = clean;
+    }
+    collect(); showAge();
+    var msg = check(byName.dob, state.data);
+    if (!msg || (k === 'y' && t.value.length === 4)) showErr(byName.dob, msg);
+    if (k === 'd' && !$('f-dob-m').value && how.indexOf('delete') < 0 && (t.value.length === 2 || /^[4-9]$/.test(t.value))) $('f-dob-m').focus();
+    later();
+  }
+  form.addEventListener('paste', function (ev) {
+    var t = ev.target; if (!t.hasAttribute || !t.hasAttribute('data-dob') || !ev.clipboardData) return;
+    var text = ev.clipboardData.getData('text'), p = readDate(text);
+    if (!p && /^\s*\d{1,4}\s*$/.test(text)) return;                  // just a day or a year: normal paste
+    ev.preventDefault();
+    if (p) putDate(p); else showErr(byName.dob, 'We could not read that date. Enter the day, month and year.');
+  });
+  form.addEventListener('focusout', function (ev) {
+    if (!ev.target.hasAttribute('data-dob')) return;
+    var g = ev.target.closest('.dob');
+    setTimeout(function () {
+      if (!g.isConnected || g.contains(document.activeElement)) return;
+      collect();
+      var p = state.dob; if (p.d || p.m || p.y) showErr(byName.dob, check(byName.dob, state.data));
+    }, 0);
+  });
   form.addEventListener('focusout', function (ev) {
     var t = ev.target, f = byName[t.name];
-    if (!f || !t.value || ['text', 'email', 'tel', 'number', 'date'].indexOf(t.type) < 0) return;
+    if (!f || !t.value || ['text', 'email', 'tel', 'number'].indexOf(t.type) < 0) return;
     collect(); showErr(f, check(f, state.data));
   });
 
@@ -463,7 +553,7 @@
     var p = MSM.demoProfile(); if (!p) return;
     var d = MSM.formFromProfile(p, true);
     ensureOpts(d);
-    state.data = d; state.demoId = p.id;
+    state.data = d; state.dob = null; state.demoId = p.id;
     state.photos = [0, 1, 2].map(function (k) { return (p.photos || [])[k] || null; });
     state.max = STEPS.length - 1;
     if (STEPS[state.step].id === 'review') state.step = 0;
