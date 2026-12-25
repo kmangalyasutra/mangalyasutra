@@ -41,14 +41,14 @@ fieldset.field legend{display:block;margin-bottom:6px;padding:0;font-size:.9rem;
 .opts input:focus-visible+span{outline:3px solid var(--rose-ink);outline-offset:2px}
 .field.has-error .opts span{border-color:var(--err)}
 
-/* Bride or Groom: two picture cards (real radio buttons underneath) */
-.bg-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:400px}
+/* Bride or Groom: two small cards, same look as .gtoggle in v2.css (real radio buttons underneath) */
+.bg-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:400px}
 .bg-cards label{position:relative;display:block;margin:0;cursor:pointer}
 .bg-cards input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.bg-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 12px;border:1.5px solid rgba(13,15,18,.18);border-radius:var(--r-card);background:#fff;color:var(--ink);font-size:1.05rem;font-weight:600;line-height:1.3;transition:border-color .2s,background .2s}
-.bg-card .pic{width:92px;height:92px}
-.bg-card .tick{position:absolute;right:8px;top:8px;display:none;place-items:center;width:24px;height:24px;border-radius:50%;background:#9A4D00;color:#fff}
-.bg-card .tick svg{width:15px;height:15px;stroke-width:3}
+.bg-card{position:relative;display:flex;align-items:center;gap:10px;min-height:56px;padding:0 12px;border:1.5px solid rgba(13,15,18,.18);border-radius:12px;background:#fff;color:var(--ink);font-size:1.05rem;font-weight:500;line-height:1.3;transition:border-color .2s,background .2s}
+.bg-card .pic{flex:none;width:38px;height:38px;border-radius:50%}
+.bg-card .tick{position:absolute;left:34px;bottom:5px;display:none;place-items:center;width:20px;height:20px;border:2px solid #fff;border-radius:50%;background:#9A4D00;color:#fff}   /* badge on the edge of the picture, clear of the label */
+.bg-card .tick svg{width:12px;height:12px;stroke-width:3}
 .bg-cards input:checked+.bg-card{border-color:#B85C00;box-shadow:inset 0 0 0 1px #B85C00;background:var(--rose-tint);color:#9A4D00}
 .bg-cards input:checked+.bg-card .tick{display:grid}
 .bg-cards input:focus-visible+.bg-card{outline:3px solid var(--rose-ink);outline-offset:2px}
@@ -238,7 +238,8 @@ fieldset.field legend{display:block;margin-bottom:6px;padding:0;font-size:.9rem;
 .fnav .btn{min-height:50px}
 .fnav .next{flex:1}
 .draft-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-top:14px;font-size:.86rem;color:var(--mute)}
-.draft-bar .linklike{font-size:.86rem}
+.draft-bar .demo-next{margin-left:auto;border:1.5px solid #9A4D00;background:#fff;color:#9A4D00}   /* DEMO ONLY, remove before launch */
+.draft-bar .demo-next:hover{background:var(--rose-tint)}
 .err-sum{margin:0 0 16px;padding:12px 14px;border-radius:var(--r-card);background:rgba(217,45,32,.06);color:var(--err);font-weight:500;font-size:.92rem}
 .err-sum:empty{display:none}
 .photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
