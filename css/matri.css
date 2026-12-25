@@ -23,6 +23,7 @@
 .field input[type=date],.field input[type=time],.field input[type=number],.field input[type=search]{display:block;width:100%;min-height:52px;padding:0 16px;border:1.5px solid rgba(13,15,18,.18);border-radius:var(--r-input);background:#fff;font:500 1rem var(--font-ui);color:var(--ink)}
 .field input[type=date]:focus,.field input[type=time]:focus,.field input[type=number]:focus,.field input[type=search]:focus{outline:0;border-color:var(--rose);box-shadow:0 0 0 4px rgba(242,140,40,.28)}
 .field.has-error input,.field.has-error select,.field.has-error textarea{border-color:var(--err)}
+.field.has-error select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23888888' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center}   /* keep the arrow in the error state */
 .field .hint{margin:6px 0 0;font-size:.86rem;color:var(--mute)}
 .opt{font-weight:400;color:var(--mute)}
 .vis{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:1px 8px;border-radius:var(--r-pill);background:rgba(13,15,18,.06);font-size:.75rem;font-weight:600;color:var(--soft);vertical-align:2px;white-space:nowrap}
@@ -39,6 +40,34 @@ fieldset.field legend{display:block;margin-bottom:6px;padding:0;font-size:.9rem;
 .opts input[type=checkbox]:checked+span::before{content:"";width:12px;height:7px;margin-top:-3px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg)}
 .opts input:focus-visible+span{outline:3px solid var(--rose-ink);outline-offset:2px}
 .field.has-error .opts span{border-color:var(--err)}
+
+/* Bride or Groom: two picture cards (real radio buttons underneath) */
+.bg-cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:400px}
+.bg-cards label{position:relative;display:block;margin:0;cursor:pointer}
+.bg-cards input{position:absolute;inset:0;z-index:1;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.bg-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 12px;border:1.5px solid rgba(13,15,18,.18);border-radius:var(--r-card);background:#fff;color:var(--ink);font-size:1.05rem;font-weight:600;line-height:1.3;transition:border-color .2s,background .2s}
+.bg-card .pic{width:92px;height:92px}
+.bg-card .tick{position:absolute;right:8px;top:8px;display:none;place-items:center;width:24px;height:24px;border-radius:50%;background:#9A4D00;color:#fff}
+.bg-card .tick svg{width:15px;height:15px;stroke-width:3}
+.bg-cards input:checked+.bg-card{border-color:#B85C00;box-shadow:inset 0 0 0 1px #B85C00;background:var(--rose-tint);color:#9A4D00}
+.bg-cards input:checked+.bg-card .tick{display:grid}
+.bg-cards input:focus-visible+.bg-card{outline:3px solid var(--rose-ink);outline-offset:2px}
+.field.has-error .bg-card{border-color:var(--err)}
+.bg-cards.is-locked,.bg-cards.is-locked input,.bg-cards.is-locked label{cursor:not-allowed}
+.bg-cards input:disabled+.bg-card{background:rgba(13,15,18,.04);color:var(--mute)}
+.bg-cards input:disabled+.bg-card .pic{filter:grayscale(1);opacity:.45}
+@media (hover:hover){.bg-cards input:not(:disabled):not(:checked):hover+.bg-card{border-color:var(--rose)}}
+
+/* Date of birth: Day, Month, Year typed in three boxes */
+.dob{display:grid;grid-template-columns:72px minmax(0,1fr) 88px;gap:10px;max-width:400px}
+.dob label{margin-bottom:4px;font-size:.86rem;color:var(--soft)}
+.dob input[type=text]{padding:0 8px;text-align:center;font-variant-numeric:tabular-nums}
+.dob select,.field.has-error .dob select{background-position:right 13px center}
+.dob select{padding:0 34px 0 14px}
+.dob~.agebox:empty{display:block;margin:0}
+.dob input::placeholder{color:var(--mute);opacity:1}
+.field.has-error .dob input:not([aria-invalid]),.field.has-error .dob select:not([aria-invalid]){border-color:rgba(13,15,18,.18);background-color:#fff}
+@media (max-width:389px){.dob{grid-template-columns:58px minmax(0,1fr) 70px;gap:8px}.dob select{padding:0 26px 0 10px;background-position:right 9px center}}
 .pair{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
 .pair span{color:var(--mute);font-size:.9rem}
 
