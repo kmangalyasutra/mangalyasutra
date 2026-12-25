@@ -330,3 +330,6 @@ fieldset.field legend{display:block;margin-bottom:6px;padding:0;font-size:.9rem;
 /* Orange text on the light orange tint needs a darker ink for 4.5:1 */
 .badge.new,.fchip,.opts input:checked+span,.sec h2 svg{color:#9A4D00}
 @media (min-width:1024px){.stepper [aria-current="step"]{color:#9A4D00}}
+
+.reg-grid.is-done{display:block;max-width:640px;margin:0 auto}
+.reg-grid.is-done>.rail{display:none}

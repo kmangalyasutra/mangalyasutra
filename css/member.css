@@ -1,0 +1,111 @@
+/* mangalyasutra.com: member (demo login) styles. Loaded on every page after v2.css (and matri.css where used).
+   Header: Log in / account menu. Pages: dashboard, shortlist and interests, log in, register demo box. MOBILE FIRST. */
+
+/* ---------- Header: logged out ---------- */
+.hdr-login{display:none}
+.nav .nav-m{display:flex;align-items:center;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:500 1rem var(--font-ui);text-align:left;text-decoration:none;cursor:pointer}
+.nav .nav-m:hover{color:#9A4D00}
+@media (min-width:480px){
+  .hdr-login{display:inline-flex}
+}
+@media (min-width:480px) and (max-width:1099px){
+  .hdr-login{margin-left:auto}
+  .hdr-login+#header-register{margin-left:0}
+}
+@media (min-width:1100px){.nav .nav-m{display:none}}
+
+/* ---------- Header: logged in (account menu) ---------- */
+.acct{position:relative;margin-left:auto}
+@media (min-width:1100px){.acct{margin-left:0}}
+.acct-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px 0 4px;border:0;border-radius:var(--r-pill);background:rgba(13,15,18,.06);color:var(--ink);font:600 .95rem var(--font-ui);cursor:pointer}
+.acct-btn:hover{background:rgba(13,15,18,.1)}
+.acct-btn:focus-visible{outline:3px solid #9A4D00;outline-offset:2px}
+.acct-av{display:grid;place-items:center;width:36px;height:36px;overflow:hidden;flex:none;border-radius:50%;background:#FDEBD6;color:#9A4D00;font-weight:700}
+.acct-av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.acct-name{display:none;max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acct-chev{width:12px;height:8px;flex:none}
+.acct-btn[aria-expanded="true"] .acct-chev{transform:rotate(180deg)}
+@media (min-width:640px){.acct-name{display:inline}}
+.acct-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;width:230px;padding:8px;background:#fff;border-radius:var(--r-card);box-shadow:var(--sh-lift)}
+.acct-menu[hidden]{display:none}
+.acct-who{padding:8px 10px 10px;margin-bottom:4px;border-bottom:1px solid var(--line);font-weight:700;color:var(--ink)}
+.acct-who small{display:block;font-weight:400;font-size:.82rem;color:var(--mute)}
+.acct-menu a,.acct-menu button{display:flex;align-items:center;width:100%;min-height:44px;padding:0 10px;border:0;border-radius:6px;background:none;color:var(--ink);font:500 .97rem var(--font-ui);text-align:left;text-decoration:none;cursor:pointer}
+.acct-menu a:hover,.acct-menu button:hover{background:rgba(13,15,18,.06)}
+.acct-menu button{color:#B42318}
+
+/* ---------- Register: demo box ---------- */
+.demo-fill{display:grid;gap:12px;margin:0 0 18px;padding:16px;border:1.5px dashed rgba(184,92,0,.45);border-radius:var(--r-card);background:var(--tint,#FFF5EA)}
+.demo-fill h2{font-size:1.05rem}
+.demo-fill p{margin-top:2px;font-size:.93rem;color:var(--soft)}
+.demo-fill .btn{justify-self:start}
+.demo-msg{color:#146C33 !important;font-weight:600}
+.demo-msg:empty{display:none}
+.demo-fill[hidden]{display:none}
+@media (min-width:640px){.demo-fill{grid-template-columns:1fr auto;align-items:center;padding:16px 20px}}
+
+/* ---------- Browse: who am I ---------- */
+.you{display:flex;align-items:center;gap:10px;margin-top:12px;padding:8px 12px 8px 8px;border-radius:var(--r-card);background:#fff;box-shadow:var(--sh-card);font-size:.92rem}
+.you[hidden]{display:none}
+.you p{flex:1;min-width:0;color:var(--soft)}
+.you-av{display:grid;place-items:center;width:40px;height:40px;flex:none;overflow:hidden;border-radius:50%;background:#FDEBD6;color:#9A4D00;font-weight:700}
+.you-av img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.you .linklike{white-space:nowrap}
+
+/* ---------- Cards: match %, reasons, action ---------- */
+.ph .mpct{position:absolute;left:6px;top:6px;padding:2px 7px;border-radius:var(--r-pill);background:rgba(255,255,255,.95);color:#146C33;font-size:.74rem;font-weight:700;line-height:1.5;box-shadow:0 1px 3px rgba(13,15,18,.2)}
+.why{display:flex;flex-wrap:wrap;gap:4px 6px;margin-top:8px}
+.why li{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:var(--r-pill);background:#E8F5EC;color:#146C33;font-size:.78rem;font-weight:600}
+.why svg{width:11px;height:11px;flex:none}
+.mc-act{position:relative;z-index:1;margin-left:auto;min-height:44px;padding:0 4px;font-size:.9rem}
+
+/* ---------- Dashboard ---------- */
+.dash{display:grid;gap:12px;margin-bottom:28px}
+.dcard{padding:18px 16px;background:#fff;border-radius:var(--r-card);box-shadow:var(--sh-card)}
+.dprog-top{display:flex;align-items:center;gap:14px}
+.dprog h2{font-size:1.1rem}
+.dprog p{margin-top:2px;font-size:.93rem}
+.ring{--p:0;display:grid;place-items:center;flex:none;width:72px;height:72px;border-radius:50%;background:conic-gradient(#F28C28 calc(var(--p) * 1%),rgba(13,15,18,.08) 0)}
+.ring span{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#fff;font-weight:700;color:var(--ink);font-size:.95rem}
+.miss{display:grid;gap:2px;margin-top:12px}
+.miss li{display:flex;align-items:center;gap:8px;min-height:40px;padding:0 2px;border-top:1px solid var(--line);font-size:.93rem}
+.miss li::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;border:2px solid #F28C28}
+.miss a{color:#9A4D00;font-weight:600}
+.miss span{color:var(--soft)}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.dacts .btn{flex:1}
+.dlinks{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+.dlinks a{display:flex;align-items:center;gap:10px;min-height:64px;padding:8px 10px;border-radius:var(--r-btn);color:var(--ink);font-weight:600;text-decoration:none}
+.dlinks a:hover{background:rgba(13,15,18,.05)}
+.dlinks svg{width:36px;height:36px;padding:8px;flex:none;border-radius:50%;background:rgba(242,140,40,.1);color:#9A4D00}
+.dlinks span{min-width:0;font-size:.95rem;line-height:1.25}
+.dlinks small{display:block;font-weight:400;color:var(--mute);font-size:.84rem}
+.m-h{font-size:1.3rem}
+.m-sub{margin-top:2px;font-size:.9rem;color:var(--mute)}
+.matches .res-head{align-items:flex-end}
+.matches .linklike{min-height:44px;display:inline-flex;align-items:center}
+@media (min-width:860px){
+  .dash{grid-template-columns:1.1fr .9fr;align-items:start}
+  .dcard{padding:22px 24px}
+}
+
+/* ---------- Shortlist / Interests tabs ---------- */
+.tabs{display:inline-grid;grid-auto-flow:column;gap:4px;padding:4px;margin-bottom:14px;border-radius:var(--r-btn);background:rgba(13,15,18,.06)}
+.tabs button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:0;border-radius:6px;background:none;color:var(--soft);font:600 .97rem var(--font-ui);cursor:pointer}
+.tabs button[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(13,15,18,.14)}
+.tabs button:focus-visible,[role="tabpanel"]:focus-visible{outline:3px solid #9A4D00;outline-offset:2px}
+.tabs .count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:rgba(13,15,18,.08);font-size:.8rem}
+.act-status{margin:0 0 12px}
+
+/* ---------- Log in ---------- */
+.login{max-width:520px;margin:0 auto}
+.login .demo-note{margin:0 0 14px}
+.login .title{font-size:2rem}
+.login .lede{margin-top:6px}
+.login-btn{width:100%;margin-top:22px}
+.login-hint{margin-top:10px;font-size:.9rem;color:var(--mute);text-align:center}
+.login-alt{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);text-align:center}
+.login-alt a{color:#9A4D00;font-weight:600}
+.login .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+
+.nav a[hidden],li[hidden]{display:none!important}
